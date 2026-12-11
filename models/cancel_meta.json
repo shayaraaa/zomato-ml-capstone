@@ -1,0 +1,7 @@
+{
+ "model": "(a) logistic default",
+ "version": "cancel-6f6a2fb3",
+ "threshold": 0.11,
+ "test_pr_auc": 0.3306409783074351,
+ "test_positive_rate": 0.06563545150501672
+}

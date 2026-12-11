@@ -1,0 +1,10 @@
+{
+ "model": "lasso",
+ "version": "eta-c1a03bc6",
+ "params": {
+  "alpha": 0.01291549665014884
+ },
+ "test_rmse": 5.579189075715213,
+ "baseline_test_rmse": 14.749624085190185,
+ "data_version": "6562cc15e32b27fb224cf0a0f5969257d14c6c5bbd044721afbdfeaa6167a411"
+}

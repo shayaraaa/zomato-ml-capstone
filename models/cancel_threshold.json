@@ -1,0 +1,8 @@
+{
+ "threshold": 0.11,
+ "model": "(a) logistic default",
+ "chosen_on": "out-of-fold training predictions",
+ "cost_missed_inr": 120,
+ "cost_false_alarm_inr": 15,
+ "oof_cost_per_1000": 5668.896321070235
+}

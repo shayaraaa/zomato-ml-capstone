@@ -25,6 +25,9 @@ on macOS/Linux prefix each command with `PYTHONPATH=.`.
 |---|---|---|
 | 1 | `python data/generate_data.py` | 12,400 order rows (400 duplicates), cancel rate 0.0653, 19,694 ratings |
 | 2 | `python scripts/partA_data_audit.py` | 11,960 clean rows; 9,568 train / 2,392 test; report `reports/partA_data_audit.md` |
+| 3 | `python scripts/partB_eta_model.py` | Lasso ETA model, test RMSE 5.58 min vs baseline 14.75 (62% lower); 13 runs logged |
+| 4 | `python scripts/partB_cancel_model.py` | Logistic regression, CV PR-AUC 0.263 ± 0.033; cost threshold 0.11; test PR-AUC 0.331 |
+| 5 | `python scripts/partB_neural_challenger.py` | MLP stops at epoch 21 (best 13); test PR-AUC 0.278, so the Stage 2 model is kept |
 
 ## Data files
 

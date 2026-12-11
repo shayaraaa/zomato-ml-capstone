@@ -1,0 +1,29 @@
+# Python caches and environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Not committed (per the brief)
+logs/
+logs/predictions.jsonl
+chroma_store/
+
+# Model / tokenizer download caches
+.cache/
+hf_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# The brief itself stays out of the repo (no PDFs allowed)
+*.pdf
+
+# Secrets (nothing here needs one)
+.env

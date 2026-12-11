@@ -1,0 +1,31 @@
+# Python 3.12. CPU-only PyTorch wheels come from the PyTorch index below.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# Data and classical ML
+numpy==2.5.5
+pandas==2.3.3
+scipy==1.18.1
+scikit-learn==1.9.1
+imbalanced-learn==0.14.2
+xgboost==3.4.1
+shap==0.54.1
+joblib==1.6.0
+
+# Neural network
+torch==2.15.0
+
+# Support assistant
+transformers==5.27.0
+accelerate==1.16.0
+sentence-transformers==6.3.0
+chromadb==1.5.9
+rank-bm25==0.2.2
+langchain-text-splitters==1.2.0
+
+# API
+fastapi==0.165.2
+starlette==1.10.0
+pydantic==2.14.4
+uvicorn==0.56.0
+httpx==0.29.0
+httpx2==2.18.1

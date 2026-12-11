@@ -1,0 +1,68 @@
+# Zomato-style Order Intelligence: ML Capstone
+
+One machine-learning system for a fictional food-delivery company. It cleans order data, predicts delivery
+time and cancellations, groups customers, spots odd orders, recommends restaurants and answers support
+questions from policy documents. All data is synthetic and produced by `data/generate_data.py`.
+
+## Setup used
+
+* Windows 11, Python **3.12.10** in a virtual environment (`.venv`).
+* Exact package versions are pinned in `requirements.txt`. pandas is pinned to 2.3.3 so the generator
+  produces the reference counts (pandas 3 changes string handling).
+
+```bash
+py -3.12 -m venv .venv            # macOS/Linux: python3.12 -m venv .venv
+.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+## Commands in order
+
+Run everything from the repository root. On Windows PowerShell set the path once with `$env:PYTHONPATH="."`;
+on macOS/Linux prefix each command with `PYTHONPATH=.`.
+
+| # | Command | One-line result |
+|---|---|---|
+| 1 | `python data/generate_data.py` | 12,400 order rows (400 duplicates), cancel rate 0.0653, 19,694 ratings |
+| 2 | `python scripts/partA_data_audit.py` | 11,960 clean rows; 9,568 train / 2,392 test; report `reports/partA_data_audit.md` |
+
+## Data files
+
+### Columns in `orders.csv`
+
+| Column | Meaning |
+|---|---|
+| `order_id`, `customer_id`, `restaurant_id` | Identifiers; the last two join to the other files |
+| `order_ts` | Order time as text, in two formats |
+| `city` | City, with mixed case, stray spaces and "Bangalore" |
+| `items` | Number of items |
+| `order_value_inr` | Basket value; some rows look like `INR 1,240` |
+| `distance_km` | Restaurant-to-customer distance |
+| `prep_time_min` | Kitchen preparation time |
+| `rider_load` | Orders the rider already has |
+| `weather` | `clear`, `rain`, `heavy_rain` or the text `NA` |
+| `payment_mode`, `promo_used` | Payment type; promo used (0/1) |
+| `delivery_time_min` | Target for the delivery-time model |
+| `cancelled` | Target for the cancellation model (0/1) |
+| `refund_issued` | Recorded after the outcome, so it leaks the answer |
+
+### Other files
+
+* `restaurants.csv`: 240 restaurants with cuisine, rating, average prep time and price tier.
+* `customers.csv`: 1,800 customers with city, monthly orders, average order value, promo share and late-night share.
+* `interactions.csv`: 19,694 ratings of 80 restaurants; `user_id` is **not** `customer_id`.
+* `tickets.csv`: 600 support tickets in six categories.
+* `help_center.json`: 18 policy documents.
+* `golden_set.json`: 16 questions, each with the policy that answers it.
+* `anomaly_truth.csv`: IDs of the 120 planted odd orders, used only for scoring in Part C.
+* `train.csv` / `test.csv`: cleaned 80/20 split with `is_value_outlier`, missing values kept.
+* `train_imputed.csv` / `test_imputed.csv`: same split with gaps filled from training statistics.
+
+## Repository layout
+
+| Folder | Contents |
+|---|---|
+| `data/` | Generator, its eight files, the split and imputed files |
+| `src/` | `cleaning.py`, `features.py` and other importable modules |
+| `scripts/` | One or more runnable scripts per part (`partA_*.py` ... `partE_*.py`) |
+| `reports/` | One Markdown report per part |

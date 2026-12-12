@@ -28,6 +28,7 @@ on macOS/Linux prefix each command with `PYTHONPATH=.`.
 | 3 | `python scripts/partB_eta_model.py` | Lasso ETA model, test RMSE 5.58 min vs baseline 14.75 (62% lower); 13 runs logged |
 | 4 | `python scripts/partB_cancel_model.py` | Logistic regression, CV PR-AUC 0.263 ± 0.033; cost threshold 0.11; test PR-AUC 0.331 |
 | 5 | `python scripts/partB_neural_challenger.py` | MLP stops at epoch 21 (best 13); test PR-AUC 0.278, so the Stage 2 model is kept |
+| 6 | `python scripts/partC_customer_intelligence.py` | 3 customer segments (Dunn 0.334); isolation forest F1 0.975; recommender RMSE 1.006 vs 1.175 |
 
 ## Data files
 

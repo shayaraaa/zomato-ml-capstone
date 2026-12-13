@@ -29,6 +29,15 @@ on macOS/Linux prefix each command with `PYTHONPATH=.`.
 | 4 | `python scripts/partB_cancel_model.py` | Logistic regression, CV PR-AUC 0.263 ± 0.033; cost threshold 0.11; test PR-AUC 0.331 |
 | 5 | `python scripts/partB_neural_challenger.py` | MLP stops at epoch 21 (best 13); test PR-AUC 0.278, so the Stage 2 model is kept |
 | 6 | `python scripts/partC_customer_intelligence.py` | 3 customer segments (Dunn 0.334); isolation forest F1 0.975; recommender RMSE 1.006 vs 1.175 |
+| 7 | `python scripts/partD_build_index.py` | ChromaDB collection of 18 policies (cosine), 384-dim unit vectors |
+| 8 | `python scripts/partD_triage.py` | Zero-shot vs few-shot ticket triage on 100 tickets (local Qwen 2.5 0.5B, ~20 min on CPU) |
+| 9 | `python scripts/partD_retrieval_eval.py` | Dense / BM25 / hybrid / re-rank compared; re-rank best (MRR 0.863, Hit@3 0.875) |
+| 10 | `python scripts/partD_guardrails.py` | Injection guard combined precision 0.75 / recall 0.60; output guard masks email, phone, card, links |
+| 11 | `python scripts/partD_answer_eval.py` | Refusal threshold sweep, 16 grounded answers and LLM judge (~15 min on CPU) |
+| 12 | `python scripts/partD_report.py` | Writes `reports/partD_support_assistant.md` |
+
+First run downloads the models (about 1.3 GB) into the Hugging Face cache. Set `HF_HUB_OFFLINE=1` afterwards to skip
+the online check.
 
 ## Data files
 

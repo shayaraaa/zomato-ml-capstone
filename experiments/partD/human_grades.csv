@@ -1,0 +1,17 @@
+question,expected,answer,judge_accuracy,my_accuracy
+"I never received the paneer roll I paid for, can I get compensated?",ZPOL-RF-01,"Based on your policy, if you ordered a paneer roll that was canceled after preparation had started, you would receive a refund of at most 50% of the food value. However, since the total amount exceeded INR 3,000, you cannot claim compensation under this policy.",1.0,
+How long until my cancelled order's money comes back?,ZPOL-RF-02,The policy states that your cancelled order's money will be returned within 5 to 7 working days from the date of cancellation.,4.0,
+"The restaurant already started cooking and I cancelled, what do I get back?",ZPOL-RF-03,"If you cancel an order that has already started preparing, you will receive a refund of at most 50% of the food value.",4.0,
+"My food came 40 minutes later than promised, do I get anything?",ZPOL-DL-01,"If your food arrived 40 minutes after the promised delivery time, you would receive a delay credit of INR 75 from ZPOL-DL-01.",5.0,
+The delivery partner is not picking up calls,ZPOL-DL-02,"The delivery partner should check their phone settings to ensure that they can receive calls from customers who place orders over INR 3,000. They should also verify if there are any restrictions regarding contactless deliveries in their area.",4.0,
+UPI debited my bank but there is no order in the app,ZPOL-PY-01,"Please check your account balance and ensure that there are no outstanding charges. If the issue persists, please contact support for further assistance.",4.0,
+"Can I pay cash for a 4,500 rupee party order?",ZPOL-PY-02,"Yes, you can pay cash for a 4,500 rupee party order as per your current policies.",5.0,
+I want all my personal data erased,ZPOL-AC-01,"Based on your policy, it seems that you have an account with ZPOL-AC-01. To erase your personal data, please follow these steps:
+
+1. Log in to your account using your credentials.
+2. Go to the ""Settings"" section.
+3. Navigate to the ""Account Management"" option.
+4. Select ""Delete Account.""
+5. Confirm the action by clicking ""Yes.""
+
+This will remove your account from the system,",5.0,

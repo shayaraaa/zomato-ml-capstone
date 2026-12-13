@@ -1,0 +1,52 @@
+{
+ "model": "sentence-transformers/all-MiniLM-L6-v2",
+ "dim": 384,
+ "max_norm_error": 1.1920928955078125e-07,
+ "longest_text": 130,
+ "longest_text_id": "ZPOL-RF-02",
+ "longest_indexed": 142,
+ "whole_after_split": 18,
+ "n_docs": 18,
+ "count": 18,
+ "space": "cosine",
+ "filtered_query": "How long does it take to get my money back?",
+ "filtered": [
+  [
+   "ZPOL-RF-02",
+   0.5116939544677734
+  ],
+  [
+   "ZPOL-RF-01",
+   0.450170636177063
+  ],
+  [
+   "ZPOL-RF-03",
+   0.3090301752090454
+  ]
+ ],
+ "unfiltered": [
+  [
+   "ZPOL-RF-02",
+   0.5116939544677734
+  ],
+  [
+   "ZPOL-RF-01",
+   0.450170636177063
+  ],
+  [
+   "ZPOL-PY-01",
+   0.4439467191696167
+  ]
+ ],
+ "categories": [
+  "AC",
+  "DL",
+  "GC",
+  "PR",
+  "PY",
+  "QL",
+  "RF",
+  "RP",
+  "SF"
+ ]
+}

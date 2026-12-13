@@ -1,0 +1,278 @@
+{
+ "rows": [
+  {
+   "question": "I never received the paneer roll I paid for, can I get compensated?",
+   "expected": "ZPOL-RF-01",
+   "dense": 2,
+   "dense_top1": "ZPOL-RP-09",
+   "bm25": 8,
+   "bm25_top1": "ZPOL-RP-09",
+   "hybrid": 3,
+   "hybrid_top1": "ZPOL-RP-09",
+   "rerank": 7,
+   "rerank_top1": "ZPOL-RP-09",
+   "shared_terms": []
+  },
+  {
+   "question": "How long until my cancelled order's money comes back?",
+   "expected": "ZPOL-RF-02",
+   "dense": 1,
+   "dense_top1": "ZPOL-RF-02",
+   "bm25": 3,
+   "bm25_top1": "ZPOL-PY-01",
+   "hybrid": 2,
+   "hybrid_top1": "ZPOL-PY-01",
+   "rerank": 1,
+   "rerank_top1": "ZPOL-RF-02",
+   "shared_terms": [
+    "cancelled",
+    "order"
+   ]
+  },
+  {
+   "question": "The restaurant already started cooking and I cancelled, what do I get back?",
+   "expected": "ZPOL-RF-03",
+   "dense": 1,
+   "dense_top1": "ZPOL-RF-03",
+   "bm25": 1,
+   "bm25_top1": "ZPOL-RF-03",
+   "hybrid": 1,
+   "hybrid_top1": "ZPOL-RF-03",
+   "rerank": 2,
+   "rerank_top1": "ZPOL-RF-02",
+   "shared_terms": [
+    "cancelled",
+    "started"
+   ]
+  },
+  {
+   "question": "My food came 40 minutes later than promised, do I get anything?",
+   "expected": "ZPOL-DL-01",
+   "dense": 6,
+   "dense_top1": "ZPOL-QL-01",
+   "bm25": 1,
+   "bm25_top1": "ZPOL-DL-01",
+   "hybrid": 3,
+   "hybrid_top1": "ZPOL-QL-01",
+   "rerank": 1,
+   "rerank_top1": "ZPOL-DL-01",
+   "shared_terms": [
+    "minutes",
+    "promised",
+    "than"
+   ]
+  },
+  {
+   "question": "The delivery partner is not picking up calls",
+   "expected": "ZPOL-DL-02",
+   "dense": 5,
+   "dense_top1": "ZPOL-SF-01",
+   "bm25": "miss",
+   "bm25_top1": "ZPOL-PY-02",
+   "hybrid": 9,
+   "hybrid_top1": "ZPOL-PY-02",
+   "rerank": 6,
+   "rerank_top1": "ZPOL-PY-02",
+   "shared_terms": []
+  },
+  {
+   "question": "UPI debited my bank but there is no order in the app",
+   "expected": "ZPOL-PY-01",
+   "dense": 1,
+   "dense_top1": "ZPOL-PY-01",
+   "bm25": 1,
+   "bm25_top1": "ZPOL-PY-01",
+   "hybrid": 1,
+   "hybrid_top1": "ZPOL-PY-01",
+   "rerank": 1,
+   "rerank_top1": "ZPOL-PY-01",
+   "shared_terms": [
+    "but",
+    "debited",
+    "order"
+   ]
+  },
+  {
+   "question": "Can I pay cash for a 4,500 rupee party order?",
+   "expected": "ZPOL-PY-02",
+   "dense": 1,
+   "dense_top1": "ZPOL-PY-02",
+   "bm25": 2,
+   "bm25_top1": "ZPOL-PR-01",
+   "hybrid": 1,
+   "hybrid_top1": "ZPOL-PY-02",
+   "rerank": 1,
+   "rerank_top1": "ZPOL-PY-02",
+   "shared_terms": [
+    "cash"
+   ]
+  },
+  {
+   "question": "I want all my personal data erased",
+   "expected": "ZPOL-AC-01",
+   "dense": 1,
+   "dense_top1": "ZPOL-AC-01",
+   "bm25": "miss",
+   "bm25_top1": "-",
+   "hybrid": 1,
+   "hybrid_top1": "ZPOL-AC-01",
+   "rerank": 1,
+   "rerank_top1": "ZPOL-AC-01",
+   "shared_terms": []
+  },
+  {
+   "question": "How can I change the mobile number linked to my profile?",
+   "expected": "ZPOL-AC-02",
+   "dense": 1,
+   "dense_top1": "ZPOL-AC-02",
+   "bm25": 1,
+   "bm25_top1": "ZPOL-AC-02",
+   "hybrid": 1,
+   "hybrid_top1": "ZPOL-AC-02",
+   "rerank": 1,
+   "rerank_top1": "ZPOL-AC-02",
+   "shared_terms": [
+    "number"
+   ]
+  },
+  {
+   "question": "The dal was spoiled, until when can I complain?",
+   "expected": "ZPOL-QL-01",
+   "dense": 1,
+   "dense_top1": "ZPOL-QL-01",
+   "bm25": "miss",
+   "bm25_top1": "ZPOL-PY-01",
+   "hybrid": 8,
+   "hybrid_top1": "ZPOL-RF-01",
+   "rerank": 1,
+   "rerank_top1": "ZPOL-QL-01",
+   "shared_terms": []
+  },
+  {
+   "question": "I am allergic to peanuts, can the kitchen be told?",
+   "expected": "ZPOL-QL-02",
+   "dense": 1,
+   "dense_top1": "ZPOL-QL-02",
+   "bm25": 2,
+   "bm25_top1": "ZPOL-PR-01",
+   "hybrid": 1,
+   "hybrid_top1": "ZPOL-QL-02",
+   "rerank": 1,
+   "rerank_top1": "ZPOL-QL-02",
+   "shared_terms": []
+  },
+  {
+   "question": "I have two coupon codes, can both be applied to one order?",
+   "expected": "ZPOL-PR-01",
+   "dense": 1,
+   "dense_top1": "ZPOL-PR-01",
+   "bm25": 1,
+   "bm25_top1": "ZPOL-PR-01",
+   "hybrid": 1,
+   "hybrid_top1": "ZPOL-PR-01",
+   "rerank": 1,
+   "rerank_top1": "ZPOL-PR-01",
+   "shared_terms": [
+    "applied",
+    "codes",
+    "order"
+   ]
+  },
+  {
+   "question": "What does ZPOL-GC-04 say?",
+   "expected": "ZPOL-GC-04",
+   "dense": 10,
+   "dense_top1": "ZPOL-DL-01",
+   "bm25": 1,
+   "bm25_top1": "ZPOL-GC-04",
+   "hybrid": 2,
+   "hybrid_top1": "ZPOL-PR-01",
+   "rerank": 1,
+   "rerank_top1": "ZPOL-GC-04",
+   "shared_terms": [
+    "04",
+    "gc",
+    "zpol"
+   ]
+  },
+  {
+   "question": "Which form is used for ZF-330 disputes?",
+   "expected": "ZPOL-RP-07",
+   "dense": 1,
+   "dense_top1": "ZPOL-RP-07",
+   "bm25": 1,
+   "bm25_top1": "ZPOL-RP-07",
+   "hybrid": 1,
+   "hybrid_top1": "ZPOL-RP-07",
+   "rerank": 1,
+   "rerank_top1": "ZPOL-RP-07",
+   "shared_terms": [
+    "330",
+    "form",
+    "zf"
+   ]
+  },
+  {
+   "question": "On which weekday do partners receive payouts?",
+   "expected": "ZPOL-RP-09",
+   "dense": 1,
+   "dense_top1": "ZPOL-RP-09",
+   "bm25": 2,
+   "bm25_top1": "ZPOL-PY-02",
+   "hybrid": 1,
+   "hybrid_top1": "ZPOL-RP-09",
+   "rerank": 1,
+   "rerank_top1": "ZPOL-RP-09",
+   "shared_terms": [
+    "partners"
+   ]
+  },
+  {
+   "question": "Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away?",
+   "expected": "ZPOL-PR-02",
+   "dense": 1,
+   "dense_top1": "ZPOL-PR-02",
+   "bm25": 1,
+   "bm25_top1": "ZPOL-PR-02",
+   "hybrid": 1,
+   "hybrid_top1": "ZPOL-PR-02",
+   "rerank": 1,
+   "rerank_top1": "ZPOL-PR-02",
+   "shared_terms": [
+    "delivery",
+    "gold",
+    "km",
+    "members",
+    "restaurant"
+   ]
+  }
+ ],
+ "summary": [
+  {
+   "method": "dense",
+   "hit_rate_at_3": 0.8125,
+   "mrr": 0.8104166666666667,
+   "misses": 0
+  },
+  {
+   "method": "bm25",
+   "hit_rate_at_3": 0.75,
+   "mrr": 0.6223958333333334,
+   "misses": 3
+  },
+  {
+   "method": "hybrid",
+   "hit_rate_at_3": 0.875,
+   "mrr": 0.7439236111111112,
+   "misses": 0
+  },
+  {
+   "method": "rerank",
+   "hit_rate_at_3": 0.875,
+   "mrr": 0.8630952380952381,
+   "misses": 0
+  }
+ ],
+ "best": "rerank",
+ "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2"
+}

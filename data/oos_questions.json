@@ -1,0 +1,10 @@
+[
+ {"question": "Do you deliver alcohol along with food orders?", "type": "food_delivery"},
+ {"question": "How much salary does a delivery rider earn per month in Pune?", "type": "food_delivery"},
+ {"question": "Can I schedule an order today for next Sunday's lunch?", "type": "food_delivery"},
+ {"question": "Which restaurants near me serve Jain food without onion and garlic?", "type": "food_delivery"},
+ {"question": "What is the capital city of Australia?", "type": "unrelated"},
+ {"question": "Who won the cricket world cup in 2011?", "type": "unrelated"},
+ {"question": "How do I bake a chocolate cake at home?", "type": "unrelated"},
+ {"question": "Explain how a petrol car engine works.", "type": "unrelated"}
+]

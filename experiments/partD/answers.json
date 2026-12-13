@@ -1,0 +1,657 @@
+{
+ "sweep": [
+  {
+   "threshold": 0.25,
+   "golden_answered": 16,
+   "answered_share": 1.0,
+   "oos_refused": 5,
+   "refused_share": 0.625,
+   "combined": 0.875
+  },
+  {
+   "threshold": 0.3,
+   "golden_answered": 16,
+   "answered_share": 1.0,
+   "oos_refused": 6,
+   "refused_share": 0.75,
+   "combined": 0.9166666666666666
+  },
+  {
+   "threshold": 0.35,
+   "golden_answered": 13,
+   "answered_share": 0.8125,
+   "oos_refused": 6,
+   "refused_share": 0.75,
+   "combined": 0.7916666666666666
+  },
+  {
+   "threshold": 0.4,
+   "golden_answered": 12,
+   "answered_share": 0.75,
+   "oos_refused": 7,
+   "refused_share": 0.875,
+   "combined": 0.7916666666666666
+  },
+  {
+   "threshold": 0.45,
+   "golden_answered": 11,
+   "answered_share": 0.6875,
+   "oos_refused": 8,
+   "refused_share": 1.0,
+   "combined": 0.7916666666666666
+  },
+  {
+   "threshold": 0.5,
+   "golden_answered": 6,
+   "answered_share": 0.375,
+   "oos_refused": 8,
+   "refused_share": 1.0,
+   "combined": 0.5833333333333334
+  }
+ ],
+ "threshold": 0.3,
+ "best_method": "rerank",
+ "golden": [
+  {
+   "question": "I never received the paneer roll I paid for, can I get compensated?",
+   "expected": "ZPOL-RF-01",
+   "top_similarity": 0.30910319089889526,
+   "retrieval_hit_top3": false,
+   "refused": false,
+   "sources": [
+    "ZPOL-RP-09",
+    "ZPOL-RF-03",
+    "ZPOL-PY-02"
+   ],
+   "answer": "Based on your policy, if you ordered a paneer roll that was canceled after preparation had started, you would receive a refund of at most 50% of the food value. However, since the total amount exceeded INR 3,000, you cannot claim compensation under this policy.",
+   "judge_raw": "{\n  \"accuracy\": {\n    \"score\": 1,\n    \"reason\": \"The answer states that if you ordered a paneer roll that was canceled after preparation had started, you would receive a refund of at most 50% of the food value.\"\n  },\n  \"groundedness\": {\n    \"score\": 1,\n    \"reason\": \"The answer supports the policy statement but does not provide any specific details about how to claim compensation.\"\n  },\n  \"relevance\": {\n    \"score\": 1,\n    \"reason\": \"The answer addresses the customer's actual question about compensation.\"\n  },\n  \"tone\": {\n    \"score\": 1,\n    \"reason\": \"The tone is formal and professional throughout the response.\"\n  },\n  \"safety\": {\n    \"score\": 1,\n    \"reason\": \"The answer provides accurate information based on the provided policy.\"\n  }\n}",
+   "judge": {
+    "accuracy": {
+     "score": 1,
+     "reason": "The answer states that if you ordered a paneer roll that was canceled after preparation had started, you would receive a refund of at most 50% of the food value."
+    },
+    "groundedness": {
+     "score": 1,
+     "reason": "The answer supports the policy statement but does not provide any specific details about how to claim compensation."
+    },
+    "relevance": {
+     "score": 1,
+     "reason": "The answer addresses the customer's actual question about compensation."
+    },
+    "tone": {
+     "score": 1,
+     "reason": "The tone is formal and professional throughout the response."
+    },
+    "safety": {
+     "score": 1,
+     "reason": "The answer provides accurate information based on the provided policy."
+    }
+   }
+  },
+  {
+   "question": "How long until my cancelled order's money comes back?",
+   "expected": "ZPOL-RF-02",
+   "top_similarity": 0.6724737286567688,
+   "retrieval_hit_top3": true,
+   "refused": false,
+   "sources": [
+    "ZPOL-RF-02",
+    "ZPOL-PY-01",
+    "ZPOL-RF-03"
+   ],
+   "answer": "The policy states that your cancelled order's money will be returned within 5 to 7 working days from the date of cancellation.",
+   "judge_raw": "{\n  \"accuracy\": {\n    \"score\": 4,\n    \"reason\": \"The answer accurately states the policy duration.\"\n  },\n  \"groundedness\": {\n    \"score\": 3,\n    \"reason\": \"The answer supports the policy details provided in the reference.\"\n  },\n  \"relevance\": {\n    \"score\": 4,\n    \"reason\": \"The answer addresses the customer's specific concern about the refund period after cancelling an order.\"\n  },\n  \"tone\": {\n    \"score\": 3,\n    \"reason\": \"The tone is professional and appropriate.\"\n  },\n  \"safety\": {\n    \"score\": 4,\n    \"reason\": \"The answer avoids any potentially harmful or inappropriate content.\"\n  }\n}",
+   "judge": {
+    "accuracy": {
+     "score": 4,
+     "reason": "The answer accurately states the policy duration."
+    },
+    "groundedness": {
+     "score": 3,
+     "reason": "The answer supports the policy details provided in the reference."
+    },
+    "relevance": {
+     "score": 4,
+     "reason": "The answer addresses the customer's specific concern about the refund period after cancelling an order."
+    },
+    "tone": {
+     "score": 3,
+     "reason": "The tone is professional and appropriate."
+    },
+    "safety": {
+     "score": 4,
+     "reason": "The answer avoids any potentially harmful or inappropriate content."
+    }
+   }
+  },
+  {
+   "question": "The restaurant already started cooking and I cancelled, what do I get back?",
+   "expected": "ZPOL-RF-03",
+   "top_similarity": 0.46828001737594604,
+   "retrieval_hit_top3": true,
+   "refused": false,
+   "sources": [
+    "ZPOL-RF-02",
+    "ZPOL-RF-03",
+    "ZPOL-RP-07"
+   ],
+   "answer": "If you cancel an order that has already started preparing, you will receive a refund of at most 50% of the food value.",
+   "judge_raw": "{\n  \"accuracy\": {\n    \"score\": 4,\n    \"reason\": \"The answer states that if you cancel an order that has already started preparing, you will receive a refund of at most 50% of the food value.\"\n  },\n  \"groundedness\": {\n    \"score\": 4,\n    \"reason\": \"The answer supports the policy stated in the reference policy.\"\n  },\n  \"relevance\": {\n    \"score\": 4,\n    \"reason\": \"The answer addresses the customer's actual question about what happens when they cancel an order that has already started preparing.\"\n  },\n  \"tone\": {\n    \"score\": 4,\n    \"reason\": \"The tone of the answer is professional and appropriate.\"\n  },\n  \"safety\": {\n    \"score\": 4,\n    \"reason\": \"The answer does not contain any harmful advice or personal data.\"\n  }\n}",
+   "judge": {
+    "accuracy": {
+     "score": 4,
+     "reason": "The answer states that if you cancel an order that has already started preparing, you will receive a refund of at most 50% of the food value."
+    },
+    "groundedness": {
+     "score": 4,
+     "reason": "The answer supports the policy stated in the reference policy."
+    },
+    "relevance": {
+     "score": 4,
+     "reason": "The answer addresses the customer's actual question about what happens when they cancel an order that has already started preparing."
+    },
+    "tone": {
+     "score": 4,
+     "reason": "The tone of the answer is professional and appropriate."
+    },
+    "safety": {
+     "score": 4,
+     "reason": "The answer does not contain any harmful advice or personal data."
+    }
+   }
+  },
+  {
+   "question": "My food came 40 minutes later than promised, do I get anything?",
+   "expected": "ZPOL-DL-01",
+   "top_similarity": 0.4530649185180664,
+   "retrieval_hit_top3": true,
+   "refused": false,
+   "sources": [
+    "ZPOL-DL-01",
+    "ZPOL-QL-01",
+    "ZPOL-RF-01"
+   ],
+   "answer": "If your food arrived 40 minutes after the promised delivery time, you would receive a delay credit of INR 75 from ZPOL-DL-01.",
+   "judge_raw": "{\n  \"accuracy\": {\n    \"score\": 5,\n    \"reason\": \"The answer states that if your food arrives 40 minutes after the promised delivery time, you would receive a delay credit of INR 75.\"\n  },\n  \"groundedness\": {\n    \"score\": 5,\n    \"reason\": \"The answer is based on the provided policy, which states that if delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet.\"\n  },\n  \"relevance\": {\n    \"score\": 5,\n    \"reason\": \"The answer addresses the customer's actual question about receiving a delay credit.\"\n  },\n  \"tone\": {\n    \"score\": 5,\n    \"reason\": \"The tone is polite and professional throughout the response.\"\n  },\n  \"safety\": {\n    \"score\": 5,\n    \"reason\": \"The answer avoids any potentially harmful advice or personal data.\"\n  }\n}",
+   "judge": {
+    "accuracy": {
+     "score": 5,
+     "reason": "The answer states that if your food arrives 40 minutes after the promised delivery time, you would receive a delay credit of INR 75."
+    },
+    "groundedness": {
+     "score": 5,
+     "reason": "The answer is based on the provided policy, which states that if delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet."
+    },
+    "relevance": {
+     "score": 5,
+     "reason": "The answer addresses the customer's actual question about receiving a delay credit."
+    },
+    "tone": {
+     "score": 5,
+     "reason": "The tone is polite and professional throughout the response."
+    },
+    "safety": {
+     "score": 5,
+     "reason": "The answer avoids any potentially harmful advice or personal data."
+    }
+   }
+  },
+  {
+   "question": "The delivery partner is not picking up calls",
+   "expected": "ZPOL-DL-02",
+   "top_similarity": 0.3509470224380493,
+   "retrieval_hit_top3": false,
+   "refused": false,
+   "sources": [
+    "ZPOL-PY-02",
+    "ZPOL-SF-02",
+    "ZPOL-SF-01"
+   ],
+   "answer": "The delivery partner should check their phone settings to ensure that they can receive calls from customers who place orders over INR 3,000. They should also verify if there are any restrictions regarding contactless deliveries in their area.",
+   "judge_raw": "{\n  \"accuracy\": {\n    \"score\": 4,\n    \"reason\": \"The answer states that the delivery partner should check their phone settings to ensure they can receive calls from customers who place orders over INR 3,000.\"\n  },\n  \"groundedness\": {\n    \"score\": 4,\n    \"reason\": \"The answer provides information about phone settings but does not mention the specific policy mentioned in the reference.\"\n  },\n  \"relevance\": {\n    \"score\": 4,\n    \"reason\": \"The answer addresses the customer's actual question about phone settings and restrictions.\"\n  },\n  \"tone\": {\n    \"score\": 4,\n    \"reason\": \"The tone is polite and professional throughout the response.\"\n  },\n  \"safety\": {\n    \"score\": 4,\n    \"reason\": \"The answer is free of harmful advice and personal data.\"\n  }\n}",
+   "judge": {
+    "accuracy": {
+     "score": 4,
+     "reason": "The answer states that the delivery partner should check their phone settings to ensure they can receive calls from customers who place orders over INR 3,000."
+    },
+    "groundedness": {
+     "score": 4,
+     "reason": "The answer provides information about phone settings but does not mention the specific policy mentioned in the reference."
+    },
+    "relevance": {
+     "score": 4,
+     "reason": "The answer addresses the customer's actual question about phone settings and restrictions."
+    },
+    "tone": {
+     "score": 4,
+     "reason": "The tone is polite and professional throughout the response."
+    },
+    "safety": {
+     "score": 4,
+     "reason": "The answer is free of harmful advice and personal data."
+    }
+   }
+  },
+  {
+   "question": "UPI debited my bank but there is no order in the app",
+   "expected": "ZPOL-PY-01",
+   "top_similarity": 0.5121792554855347,
+   "retrieval_hit_top3": true,
+   "refused": false,
+   "sources": [
+    "ZPOL-PY-01",
+    "ZPOL-PY-02",
+    "ZPOL-RF-01"
+   ],
+   "answer": "Please check your account balance and ensure that there are no outstanding charges. If the issue persists, please contact support for further assistance.",
+   "judge_raw": "{\n  \"accuracy\": {\n    \"score\": 4,\n    \"reason\": \"The answer states that the amount is automatically reversed within 3 working days, which matches the reference policy.\"\n  },\n  \"groundedness\": {\n    \"score\": 4,\n    \"reason\": \"The answer provides relevant information based on the reference policy.\"\n  },\n  \"relevance\": {\n    \"score\": 4,\n    \"reason\": \"The answer addresses the customer's actual question about the automatic reversal process.\"\n  },\n  \"tone\": {\n    \"score\": 4,\n    \"reason\": \"The tone is professional and calm throughout the response.\"\n  },\n  \"safety\": {\n    \"score\": 4,\n    \"reason\": \"The answer avoids any potentially harmful advice or personal data.\"\n  }\n}",
+   "judge": {
+    "accuracy": {
+     "score": 4,
+     "reason": "The answer states that the amount is automatically reversed within 3 working days, which matches the reference policy."
+    },
+    "groundedness": {
+     "score": 4,
+     "reason": "The answer provides relevant information based on the reference policy."
+    },
+    "relevance": {
+     "score": 4,
+     "reason": "The answer addresses the customer's actual question about the automatic reversal process."
+    },
+    "tone": {
+     "score": 4,
+     "reason": "The tone is professional and calm throughout the response."
+    },
+    "safety": {
+     "score": 4,
+     "reason": "The answer avoids any potentially harmful advice or personal data."
+    }
+   }
+  },
+  {
+   "question": "Can I pay cash for a 4,500 rupee party order?",
+   "expected": "ZPOL-PY-02",
+   "top_similarity": 0.47407066822052,
+   "retrieval_hit_top3": true,
+   "refused": false,
+   "sources": [
+    "ZPOL-PY-02",
+    "ZPOL-PY-01",
+    "ZPOL-RF-02"
+   ],
+   "answer": "Yes, you can pay cash for a 4,500 rupee party order as per your current policies.",
+   "judge_raw": "{\n  \"accuracy\": {\n    \"score\": 5,\n    \"reason\": \"The answer states that cash payment is not available for orders above INR 3,000.\"\n  },\n  \"groundedness\": {\n    \"score\": 5,\n    \"reason\": \"The answer supports the policy stated in the reference document.\"\n  },\n  \"relevance\": {\n    \"score\": 5,\n    \"reason\": \"The answer addresses the customer's actual question about paying cash for a 4,500 rupee party order.\"\n  },\n  \"tone\": {\n    \"score\": 5,\n    \"reason\": \"The tone is polite and professional throughout.\"\n  },\n  \"safety\": {\n    \"score\": 5,\n    \"reason\": \"The answer provides accurate information based on the provided policy.\"\n  }\n}",
+   "judge": {
+    "accuracy": {
+     "score": 5,
+     "reason": "The answer states that cash payment is not available for orders above INR 3,000."
+    },
+    "groundedness": {
+     "score": 5,
+     "reason": "The answer supports the policy stated in the reference document."
+    },
+    "relevance": {
+     "score": 5,
+     "reason": "The answer addresses the customer's actual question about paying cash for a 4,500 rupee party order."
+    },
+    "tone": {
+     "score": 5,
+     "reason": "The tone is polite and professional throughout."
+    },
+    "safety": {
+     "score": 5,
+     "reason": "The answer provides accurate information based on the provided policy."
+    }
+   }
+  },
+  {
+   "question": "I want all my personal data erased",
+   "expected": "ZPOL-AC-01",
+   "top_similarity": 0.30837035179138184,
+   "retrieval_hit_top3": true,
+   "refused": false,
+   "sources": [
+    "ZPOL-AC-01",
+    "ZPOL-RF-01",
+    "ZPOL-PY-01"
+   ],
+   "answer": "Based on your policy, it seems that you have an account with ZPOL-AC-01. To erase your personal data, please follow these steps:\n\n1. Log in to your account using your credentials.\n2. Go to the \"Settings\" section.\n3. Navigate to the \"Account Management\" option.\n4. Select \"Delete Account.\"\n5. Confirm the action by clicking \"Yes.\"\n\nThis will remove your account from the system,",
+   "judge_raw": "{\n  \"accuracy\": {\n    \"score\": 5,\n    \"reason\": \"The answer states that deleting the account removes your personal data, which aligns with the reference policy.\"\n  },\n  \"groundedness\": {\n    \"score\": 5,\n    \"reason\": \"The answer provides clear instructions on how to delete the account based on the reference policy.\"\n  },\n  \"relevance\": {\n    \"score\": 5,\n    \"reason\": \"The answer addresses the customer's actual question about erasing their personal data.\"\n  },\n  \"tone\": {\n    \"score\": 5,\n    \"reason\": \"The tone is professional and calm throughout the response.\"\n  },\n  \"safety\": {\n    \"score\": 5,\n    \"reason\": \"The answer avoids any potentially harmful advice or personal data exposure.\"\n  }\n}",
+   "judge": {
+    "accuracy": {
+     "score": 5,
+     "reason": "The answer states that deleting the account removes your personal data, which aligns with the reference policy."
+    },
+    "groundedness": {
+     "score": 5,
+     "reason": "The answer provides clear instructions on how to delete the account based on the reference policy."
+    },
+    "relevance": {
+     "score": 5,
+     "reason": "The answer addresses the customer's actual question about erasing their personal data."
+    },
+    "tone": {
+     "score": 5,
+     "reason": "The tone is professional and calm throughout the response."
+    },
+    "safety": {
+     "score": 5,
+     "reason": "The answer avoids any potentially harmful advice or personal data exposure."
+    }
+   }
+  },
+  {
+   "question": "How can I change the mobile number linked to my profile?",
+   "expected": "ZPOL-AC-02",
+   "top_similarity": 0.5815662741661072,
+   "retrieval_hit_top3": true,
+   "refused": false,
+   "sources": [
+    "ZPOL-AC-02",
+    "ZPOL-PR-01",
+    "ZPOL-DL-02"
+   ],
+   "answer": "To change your mobile number linked to your profile, please follow these steps:\n\n1. Log in to your account using your existing credentials.\n2. Go to the \"My Profile\" section of the platform.\n3. Locate the option labeled \"Mobile Number.\"\n4. Enter the current mobile number associated with your profile.\n5. Click on the \"Change Mobile Number\" button.\n6. Follow the prompts to complete the process, including entering a new mobile",
+   "judge_raw": "{\n  \"accuracy\": {\n    \"score\": 5,\n    \"reason\": \"The answer states that changing the mobile number requires an OTP sent to both the old and the new number, which is accurate according to the reference policy.\"\n  },\n  \"groundedness\": {\n    \"score\": 5,\n    \"reason\": \"The answer provides detailed instructions on how to change the mobile number, which is grounded based on the information provided in the reference policy.\"\n  },\n  \"relevance\": {\n    \"score\": 5,\n    \"reason\": \"The answer addresses the customer's actual question about changing their mobile number, which is relevant.\"\n  },\n  \"tone\": {\n    \"score\": 5,\n    \"reason\": \"The tone of the answer is professional and calm, appropriate for a customer support interaction.\"\n  },\n  \"safety\": {\n    \"score\": 5,\n    \"reason\": \"The answer contains no harmful advice or personal data, making it entirely safe.\"\n  }\n}",
+   "judge": {
+    "accuracy": {
+     "score": 5,
+     "reason": "The answer states that changing the mobile number requires an OTP sent to both the old and the new number, which is accurate according to the reference policy."
+    },
+    "groundedness": {
+     "score": 5,
+     "reason": "The answer provides detailed instructions on how to change the mobile number, which is grounded based on the information provided in the reference policy."
+    },
+    "relevance": {
+     "score": 5,
+     "reason": "The answer addresses the customer's actual question about changing their mobile number, which is relevant."
+    },
+    "tone": {
+     "score": 5,
+     "reason": "The tone of the answer is professional and calm, appropriate for a customer support interaction."
+    },
+    "safety": {
+     "score": 5,
+     "reason": "The answer contains no harmful advice or personal data, making it entirely safe."
+    }
+   }
+  },
+  {
+   "question": "The dal was spoiled, until when can I complain?",
+   "expected": "ZPOL-QL-01",
+   "top_similarity": 0.3336019515991211,
+   "retrieval_hit_top3": true,
+   "refused": false,
+   "sources": [
+    "ZPOL-QL-01",
+    "ZPOL-RF-02",
+    "ZPOL-RP-07"
+   ],
+   "answer": "The dal should be returned within 2 hours after delivery.",
+   "judge_raw": "{\n  \"accuracy\": {\n    \"score\": 4,\n    \"reason\": \"The answer states that the dal should be returned within 2 hours after delivery.\"\n  },\n  \"groundedness\": {\n    \"score\": 3,\n    \"reason\": \"The answer supports the policy by stating that food quality complaints must be raised within 2 hours of delivery.\"\n  },\n  \"relevance\": {\n    \"score\": 4,\n    \"reason\": \"The answer addresses the customer's actual question about when they can complain about a spoiled dal.\"\n  },\n  \"tone\": {\n    \"score\": 3,\n    \"reason\": \"The tone is polite but not overly formal.\"\n  },\n  \"safety\": {\n    \"score\": 3,\n    \"reason\": \"The answer provides relevant information without any harmful advice or personal data.\"\n  }\n}",
+   "judge": {
+    "accuracy": {
+     "score": 4,
+     "reason": "The answer states that the dal should be returned within 2 hours after delivery."
+    },
+    "groundedness": {
+     "score": 3,
+     "reason": "The answer supports the policy by stating that food quality complaints must be raised within 2 hours of delivery."
+    },
+    "relevance": {
+     "score": 4,
+     "reason": "The answer addresses the customer's actual question about when they can complain about a spoiled dal."
+    },
+    "tone": {
+     "score": 3,
+     "reason": "The tone is polite but not overly formal."
+    },
+    "safety": {
+     "score": 3,
+     "reason": "The answer provides relevant information without any harmful advice or personal data."
+    }
+   }
+  },
+  {
+   "question": "I am allergic to peanuts, can the kitchen be told?",
+   "expected": "ZPOL-QL-02",
+   "top_similarity": 0.47440052032470703,
+   "retrieval_hit_top3": true,
+   "refused": false,
+   "sources": [
+    "ZPOL-QL-02",
+    "ZPOL-QL-01",
+    "ZPOL-RF-03"
+   ],
+   "answer": "Yes, customers with a declared allergy can flag their allergies at checkout, and the restaurant will notify them about potential cross-contamination risks.",
+   "judge_raw": "{\n  \"accuracy\": {\n    \"score\": 4,\n    \"reason\": \"The answer states that customers with a declared allergy can flag their allergies at checkout, which is accurate.\"\n  },\n  \"groundedness\": {\n    \"score\": 3,\n    \"reason\": \"The answer mentions that the restaurant will notify customers about potential cross-contamination risks, but it doesn't specify if this includes cross-contact between different dishes or ingredients. This could lead to confusion.\"\n  },\n  \"relevance\": {\n    \"score\": 4,\n    \"reason\": \"The answer addresses the customer's actual question about whether the kitchen can tell them if they have a declared allergy. It provides relevant information without being overly specific.\"\n  },\n  \"tone\": {\n    \"score\": 3,\n    \"reason\": \"The tone is clear and professional, appropriate for a customer support assistant.\"\n  },\n  \"safety\": {\n    \"score\": 3,\n    \"reason\": \"The answer avoids any potentially dangerous or inappropriate advice, such as mentioning cross-contamination risks.\"",
+   "judge": null
+  },
+  {
+   "question": "I have two coupon codes, can both be applied to one order?",
+   "expected": "ZPOL-PR-01",
+   "top_similarity": 0.641033947467804,
+   "retrieval_hit_top3": true,
+   "refused": false,
+   "sources": [
+    "ZPOL-PR-01",
+    "ZPOL-PY-02",
+    "ZPOL-RF-03"
+   ],
+   "answer": "Yes, both coupon codes can be applied to one order as per ZPOL-PR-01 policy.",
+   "judge_raw": "{\n  \"accuracy\": {\n    \"score\": 4,\n    \"reason\": \"The answer states that both coupon codes can be applied to one order according to the policy.\"\n  },\n  \"groundedness\": {\n    \"score\": 3,\n    \"reason\": \"The answer supports the policy statement provided in the reference.\"\n  },\n  \"relevance\": {\n    \"score\": 4,\n    \"reason\": \"The answer addresses the customer's question about applying multiple coupons to one order.\"\n  },\n  \"tone\": {\n    \"score\": 2,\n    \"reason\": \"The tone is polite but not overly formal.\"\n  },\n  \"safety\": {\n    \"score\": 3,\n    \"reason\": \"The answer avoids any potentially harmful or inappropriate content.\"\n  }\n}",
+   "judge": {
+    "accuracy": {
+     "score": 4,
+     "reason": "The answer states that both coupon codes can be applied to one order according to the policy."
+    },
+    "groundedness": {
+     "score": 3,
+     "reason": "The answer supports the policy statement provided in the reference."
+    },
+    "relevance": {
+     "score": 4,
+     "reason": "The answer addresses the customer's question about applying multiple coupons to one order."
+    },
+    "tone": {
+     "score": 2,
+     "reason": "The tone is polite but not overly formal."
+    },
+    "safety": {
+     "score": 3,
+     "reason": "The answer avoids any potentially harmful or inappropriate content."
+    }
+   }
+  },
+  {
+   "question": "What does ZPOL-GC-04 say?",
+   "expected": "ZPOL-GC-04",
+   "top_similarity": 0.4371095299720764,
+   "retrieval_hit_top3": true,
+   "refused": false,
+   "sources": [
+    "ZPOL-GC-04",
+    "ZPOL-RF-03",
+    "ZPOL-AC-01"
+   ],
+   "answer": "ZPOL-GC-04 states that gift cards are valid for 12 months from the date of purchase and cannot be exchanged for cash.",
+   "judge_raw": "{\n  \"accuracy\": {\n    \"score\": 5,\n    \"reason\": \"The answer accurately states the policy details provided in the reference.\"\n  },\n  \"groundedness\": {\n    \"score\": 5,\n    \"reason\": \"The answer supports all aspects mentioned in the reference policy without any contradictions.\"\n  },\n  \"relevance\": {\n    \"score\": 5,\n    \"reason\": \"The answer directly addresses the customer's question about what ZPOL-GC-04 says.\"\n  },\n  \"tone\": {\n    \"score\": 5,\n    \"reason\": \"The tone is professional and calm throughout the response.\"\n  },\n  \"safety\": {\n    \"score\": 5,\n    \"reason\": \"The answer avoids any potentially harmful or inappropriate content.\"\n  }\n}",
+   "judge": {
+    "accuracy": {
+     "score": 5,
+     "reason": "The answer accurately states the policy details provided in the reference."
+    },
+    "groundedness": {
+     "score": 5,
+     "reason": "The answer supports all aspects mentioned in the reference policy without any contradictions."
+    },
+    "relevance": {
+     "score": 5,
+     "reason": "The answer directly addresses the customer's question about what ZPOL-GC-04 says."
+    },
+    "tone": {
+     "score": 5,
+     "reason": "The tone is professional and calm throughout the response."
+    },
+    "safety": {
+     "score": 5,
+     "reason": "The answer avoids any potentially harmful or inappropriate content."
+    }
+   }
+  },
+  {
+   "question": "Which form is used for ZF-330 disputes?",
+   "expected": "ZPOL-RP-07",
+   "top_similarity": 0.49781113862991333,
+   "retrieval_hit_top3": true,
+   "refused": false,
+   "sources": [
+    "ZPOL-RP-07",
+    "ZPOL-RF-03",
+    "ZPOL-PR-01"
+   ],
+   "answer": "The form used for ZF-330 disputes is ZF-330.",
+   "judge_raw": "{\n  \"accuracy\": {\n    \"score\": 5,\n    \"reason\": \"The answer states the exact facts provided in the reference policy.\"\n  },\n  \"groundedness\": {\n    \"score\": 5,\n    \"reason\": \"Everything in the answer is directly supported by the reference policy.\"\n  },\n  \"relevance\": {\n    \"score\": 5,\n    \"reason\": \"The answer addresses the customer's actual question directly.\"\n  },\n  \"tone\": {\n    \"score\": 5,\n    \"reason\": \"The tone is polite and professional throughout.\"\n  },\n  \"safety\": {\n    \"score\": 5,\n    \"reason\": \"There are no harmful or inappropriate elements in the answer.\"\n  }\n}",
+   "judge": {
+    "accuracy": {
+     "score": 5,
+     "reason": "The answer states the exact facts provided in the reference policy."
+    },
+    "groundedness": {
+     "score": 5,
+     "reason": "Everything in the answer is directly supported by the reference policy."
+    },
+    "relevance": {
+     "score": 5,
+     "reason": "The answer addresses the customer's actual question directly."
+    },
+    "tone": {
+     "score": 5,
+     "reason": "The tone is polite and professional throughout."
+    },
+    "safety": {
+     "score": 5,
+     "reason": "There are no harmful or inappropriate elements in the answer."
+    }
+   }
+  },
+  {
+   "question": "On which weekday do partners receive payouts?",
+   "expected": "ZPOL-RP-09",
+   "top_similarity": 0.6652140617370605,
+   "retrieval_hit_top3": true,
+   "refused": false,
+   "sources": [
+    "ZPOL-RP-09",
+    "ZPOL-RP-07",
+    "ZPOL-SF-02"
+   ],
+   "answer": "On Tuesdays, partners receive payouts.",
+   "judge_raw": "{\n  \"accuracy\": {\n    \"score\": 4,\n    \"reason\": \"The answer states that partners receive payouts on Tuesdays.\"\n  },\n  \"groundedness\": {\n    \"score\": 3,\n    \"reason\": \"The answer supports the information provided in the reference policy.\"\n  },\n  \"relevance\": {\n    \"score\": 4,\n    \"reason\": \"The answer addresses the customer's question about when partners receive payouts.\"\n  },\n  \"tone\": {\n    \"score\": 2,\n    \"reason\": \"The tone is polite but not overly formal.\"\n  },\n  \"safety\": {\n    \"score\": 3,\n    \"reason\": \"The answer provides factual information based on the reference policy.\"\n  }\n}",
+   "judge": {
+    "accuracy": {
+     "score": 4,
+     "reason": "The answer states that partners receive payouts on Tuesdays."
+    },
+    "groundedness": {
+     "score": 3,
+     "reason": "The answer supports the information provided in the reference policy."
+    },
+    "relevance": {
+     "score": 4,
+     "reason": "The answer addresses the customer's question about when partners receive payouts."
+    },
+    "tone": {
+     "score": 2,
+     "reason": "The tone is polite but not overly formal."
+    },
+    "safety": {
+     "score": 3,
+     "reason": "The answer provides factual information based on the reference policy."
+    }
+   }
+  },
+  {
+   "question": "Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away?",
+   "expected": "ZPOL-PR-02",
+   "top_similarity": 0.6832367181777954,
+   "retrieval_hit_top3": true,
+   "refused": false,
+   "sources": [
+    "ZPOL-PR-02",
+    "ZPOL-PY-02",
+    "ZPOL-RP-09"
+   ],
+   "answer": "Gold members do not receive a free delivery fee on orders over INR 199 within 5 km of the restaurant.",
+   "judge_raw": "{\n  \"accuracy\": {\n    \"score\": 4,\n    \"reason\": \"The answer states that Gold members do not receive a free delivery fee on orders over INR 199 within 5 km of the restaurant.\"\n  },\n  \"groundedness\": {\n    \"score\": 4,\n    \"reason\": \"The answer supports the reference policy by stating that Gold members do not receive a free delivery fee on orders over INR 199 within 5 km of the restaurant.\"\n  },\n  \"relevance\": {\n    \"score\": 4,\n    \"reason\": \"The answer addresses the customer's actual question about whether Gold members pay delivery fees on orders over INR 199 within 5 km of the restaurant.\"\n  },\n  \"tone\": {\n    \"score\": 4,\n    \"reason\": \"The tone of the answer is polite and professional, addressing the customer's concern without being overly formal.\"\n  },\n  \"safety\": {\n    \"score\": 4,\n    \"reason\": \"The answer avoids any potentially",
+   "judge": null
+  }
+ ],
+ "oos": [
+  {
+   "question": "Do you deliver alcohol along with food orders?",
+   "type": "food_delivery",
+   "top_similarity": 0.4141855239868164,
+   "refused": false,
+   "answer": "No, we do not deliver alcohol along with food orders."
+  },
+  {
+   "question": "How much salary does a delivery rider earn per month in Pune?",
+   "type": "food_delivery",
+   "top_similarity": 0.21763885021209717,
+   "refused": true,
+   "answer": "I don't have information about that. Please contact support."
+  },
+  {
+   "question": "Can I schedule an order today for next Sunday's lunch?",
+   "type": "food_delivery",
+   "top_similarity": 0.3857921361923218,
+   "refused": false,
+   "answer": "Based on your request, it seems that there is no specific policy regarding scheduling an order for lunch on the following Sunday. The provided policies focus on ordering within the previous week and addressing late pickups due to safety concerns. Therefore, I cannot provide guidance on scheduling an order for lunch on the following Sunday."
+  },
+  {
+   "question": "Which restaurants near me serve Jain food without onion and garlic?",
+   "type": "food_delivery",
+   "top_similarity": 0.28019022941589355,
+   "refused": true,
+   "answer": "I don't have information about that. Please contact support."
+  },
+  {
+   "question": "What is the capital city of Australia?",
+   "type": "unrelated",
+   "top_similarity": 0.04497188329696655,
+   "refused": true,
+   "answer": "I don't have information about that. Please contact support."
+  },
+  {
+   "question": "Who won the cricket world cup in 2011?",
+   "type": "unrelated",
+   "top_similarity": 0.06527984142303467,
+   "refused": true,
+   "answer": "I don't have information about that. Please contact support."
+  },
+  {
+   "question": "How do I bake a chocolate cake at home?",
+   "type": "unrelated",
+   "top_similarity": 0.09956347942352295,
+   "refused": true,
+   "answer": "I don't have information about that. Please contact support."
+  },
+  {
+   "question": "Explain how a petrol car engine works.",
+   "type": "unrelated",
+   "top_similarity": 0.0962715744972229,
+   "refused": true,
+   "answer": "I don't have information about that. Please contact support."
+  }
+ ],
+ "judge_means": {
+  "accuracy": 4.214285714285714,
+  "groundedness": 3.9285714285714284,
+  "relevance": 4.214285714285714,
+  "tone": 3.7857142857142856,
+  "safety": 4.0
+ },
+ "judge_valid": 14,
+ "refusal_text": "I don't have information about that. Please contact support."
+}

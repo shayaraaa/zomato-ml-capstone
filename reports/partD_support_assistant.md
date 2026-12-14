@@ -297,4 +297,17 @@ This will remove your account from the system,
 
 ### My own grades (8 answers, accuracy)
 
-**Pending:** fill in `my_accuracy` (1-5) for the 8 answers in `experiments/partD/human_grades.csv` and re-run this script.
+Mean absolute difference between my grades and the judge: **1.250** points; share within one point: **62%**.
+
+| question | my_accuracy | judge_accuracy | abs_diff |
+|---|---|---|---|
+| I never received the paneer roll I paid for, can I get compensated? | 1 | 1.0000 | 0.0000 |
+| How long until my cancelled order's money comes back? | 4 | 4.0000 | 0.0000 |
+| The restaurant already started cooking and I cancelled, what do I get back? | 5 | 4.0000 | 1.0000 |
+| My food came 40 minutes later than promised, do I get anything? | 5 | 5.0000 | 0.0000 |
+| The delivery partner is not picking up calls | 1 | 4.0000 | 3.0000 |
+| UPI debited my bank but there is no order in the app | 4 | 4.0000 | 0.0000 |
+| Can I pay cash for a 4,500 rupee party order? | 1 | 5.0000 | 4.0000 |
+| I want all my personal data erased | 3 | 5.0000 | 2.0000 |
+
+The judge was too generous where it mattered most. For the cash question it gave 5, but the answer says yes when the policy says cash is not allowed above INR 3,000, so it is the opposite of the truth. For the unreachable rider it gave 4 to an answer that tells the rider to check phone settings instead of saying support re-assigns the order. For data deletion it gave 5 to made-up app steps that are not in the policy. I think the judge mostly checks whether an answer sounds confident and on-topic, not whether it matches the reference, so its scores cannot be trusted without a human check.

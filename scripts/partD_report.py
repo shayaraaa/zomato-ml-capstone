@@ -118,6 +118,15 @@ if hg_done:
     human_text = (f"Mean absolute difference between my grades and the judge: **{mad:.3f}** points; "
                   f"share within one point: **{within1:.0%}**.\n\n" + md_table(hg[["question", "my_accuracy",
                                                                                      "judge_accuracy", "abs_diff"]]))
+    worst = hg.sort_values("abs_diff", ascending=False).head(3)
+    assert {q[:15] for q in worst.question} == {"Can I pay cash ", "The delivery pa", "I want all my p"}
+    human_text += (
+        "\n\nThe judge was too generous where it mattered most. For the cash question it gave 5, but the answer "
+        "says yes when the policy says cash is not allowed above INR 3,000, so it is the opposite of the truth. "
+        "For the unreachable rider it gave 4 to an answer that tells the rider to check phone settings instead "
+        "of saying support re-assigns the order. For data deletion it gave 5 to made-up app steps that are not "
+        "in the policy. I think the judge mostly checks whether an answer sounds confident and on-topic, not "
+        "whether it matches the reference, so its scores cannot be trusted without a human check.")
     print(f"Human vs judge: MAD {mad:.3f}, within one point {within1:.0%}")
 else:
     human_text = (f"**Pending:** fill in `my_accuracy` (1-5) for the 8 answers in `{grades_path}` and re-run this "

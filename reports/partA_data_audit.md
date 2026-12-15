@@ -26,9 +26,7 @@ order value numeric.
 
 * Split 80/20, stratified on `cancelled`, seed 42: **9,568** train and **2,392** test rows.
   Cancellation rate is 0.0654 in train and 0.0656 in test.
-* The split happened **before** any statistic was calculated. The IQR fences, medians and the weather mode were
-  learned from the training set only, then applied unchanged to the test set. The test set was never used to learn
-  a statistic.
+* We split the data into training and test sets before calculating anything. The outlier limits (IQR fences), the medians and the most common weather value were all worked out from the training set only. Those same values were then applied to the test set without any change. We did it this way because the test set is meant to stand in for new, unseen data. If we had used the test data to calculate these values, some information from it would have leaked into the training process. This is called data leakage. The model's test score would then look better than it really is. Keeping the test set untouched gives an honest picture of how the model will perform on real orders.
 * `is_value_outlier` uses training fences [-589.00, 2059.00] INR on `order_value_inr`. Flagged rows:
   **124** in train and **30** in test. They are kept, not removed.
 * Fill values learned on train: `distance_km` = 3.56, `prep_time_min` = 18.20, `rider_load` = 2.00, `weather` = clear.
@@ -113,9 +111,8 @@ NumPy recomputation with `np.unique` + `np.bincount` (no row loops) matches pand
   At least one sample is not normal (p < 0.05), so the non-parametric Mann-Whitney U test is used; it compares ranks and does not need normality.
 * Mann-Whitney U: statistic = 8659702.00, p = 3.270e-65 → reject H0 at 0.05.
   Median clear = 49.70 min, rain = 55.50 min.
-* Business decision: Rain orders are slower, so the app should add a rain buffer to promised times.
-* Type I error here: concluding rain slows deliveries when it does not, so customers get needlessly padded ETAs.
-  Type II error: missing a real rain slowdown, so rainy-day ETAs are too optimistic and customers are let down.
+* Business decision: When it rains, deliveries clearly take longer. The median time goes up from 49.7 min on clear days to 55.5 min on rainy days, which is about 6 extra minutes. A p-value of 3.27e-65 means this gap is almost certainly real and not luck. The company should plan for it. It can add a few minutes to the promised time on rainy days, so customers get an ETA the app can actually meet. It can also put more riders on shift during rain, so the delay doesn't get worse.
+* Type I and Type II errors: A Type I error would mean we decide rain slows deliveries when it actually doesn't. Customers would then see longer ETAs than needed on rainy days. Some might cancel or order from a competitor because the wait looks too long. A Type II error is the opposite: rain really does slow things down, but the test fails to catch it. The app would keep showing normal ETAs in the rain, orders would arrive late, and customers would feel let down. The 5% significance level we chose sets the risk of a Type I error before the test. The very small p-value only tells us that a gap this big would be very unlikely if rain made no difference.
 
 ### 5.2 Five cities
 
@@ -124,7 +121,7 @@ NumPy recomputation with `np.unique` + `np.bincount` (no row loops) matches pand
   Not all are normal, so Kruskal-Wallis is used instead of ANOVA.
 * Kruskal-Wallis H: statistic = 2.994, p = 0.5589 → fail to reject H0.
   City medians (min): Bengaluru 52.40, Delhi 52.00, Hyderabad 51.50, Mumbai 51.90, Pune 52.50.
-* Business decision: Cities do not differ significantly, so one company-wide ETA target and rider staffing rule is fine; city should not be expected to carry much signal on its own.
+* Business decision: All five cities deliver in roughly the same time, with medians between 51.5 and 52.5 min. A p-value of 0.559 tells us these small gaps could easily be chance. So the company doesn't need separate targets for each city. One common ETA target and one rider staffing rule can work everywhere. City by itself also isn't a useful predictor of delivery time. Factors like weather are better places to look.
 
 ### 5.3 Payment mode vs cancellation
 
@@ -151,13 +148,10 @@ Expected under independence:
 
 Cancellation rate by payment mode: card 0.0496, cod 0.1356, upi 0.0500, wallet 0.0417.
 
-* Business decision: Payment mode is associated with cancellation, so the cancellation model should use it and COD orders deserve closer watching.
-* Association is not cause: COD customers may differ in other ways (order size, distance, time of day), so the
-  link could come from those factors. Only a controlled experiment could show that payment mode itself causes
-  cancellations.
+* Business decision: COD orders get cancelled far more often: 13.6%, compared with 5.0% for card, 5.0% for UPI and 4.2% for wallet. That is almost three times as often. With p = 2.9e-39, this pattern is real. The company can use payment mode as an input in its cancellation prediction model. It can also give COD orders extra attention, for example a quick confirmation message or call before the rider is sent out.
+* Is COD the cause? No, we can't say that from this data. We only know that COD and cancellations tend to show up together. COD customers might differ in other ways. They could be placing bigger orders, ordering from farther away, ordering late at night, or using the app for the first time. Any of these could be the real reason behind the cancellations. To prove that payment mode itself causes them, we would need a controlled experiment. For example, we could randomly give some customers a reason to prepay and then compare cancel rates.
 
 ### 5.4 Average delivery time
 
 * Mean = 53.917 min, s = 14.557, n = 9,568. 95% CI = mean ± 1.96 × s / √n = **[53.625, 54.208]** min.
-* Meaning: if we repeated this sampling many times, about 95% of intervals built this way would contain the true
-  average delivery time. It is a range for the average, not a range for individual orders.
+* Meaning: Our best estimate of the average delivery time is 53.917 min. The 95% CI of 53.625 to 54.208 min is the range where the true average most likely lies. In stricter terms: if we took many samples and built an interval the same way each time, about 95 out of 100 of those intervals would contain the true average. This range is only about the average. A single order can still take much less or much more time than this.

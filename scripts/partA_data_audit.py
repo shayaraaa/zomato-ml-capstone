@@ -213,15 +213,69 @@ dq_df = pd.DataFrame([
 ])
 fills_txt = ", ".join(f"`{k}` = {v:.2f}" if isinstance(v, float) else f"`{k}` = {v}" for k, v in fills.items())
 
-decision_1 = ("Rain orders are slower, so the app should add a rain buffer to promised times."
-              if t1_p < 0.05 else "No evidence rain changes delivery time, so no rain buffer is needed.")
-decision_2 = ("Cities differ, so ETA targets and rider staffing should be set per city."
-              if t2.pvalue < 0.05 else
-              "Cities do not differ significantly, so one company-wide ETA target and rider staffing rule is fine; "
-              "city should not be expected to carry much signal on its own.")
-decision_3 = ("Payment mode is associated with cancellation, so the cancellation model should use it and COD "
-              "orders deserve closer watching." if chi_p < 0.05 else
-              "No association found, so payment mode alone should not drive cancellation handling.")
+# ---------------------------------------------------------------- my interpretation (own words)
+# The numbers quoted in these paragraphs are checked against the computed values below, so a re-run that
+# changes a number fails loudly instead of leaving stale text.
+OWN_WORDS = {
+    'A1': (
+        'When it rains, deliveries clearly take longer. The median time goes up from 49.7 min on clear days '
+        'to 55.5 min on rainy days, which is about 6 extra minutes. A p-value of 3.27e-65 means this gap is '
+        'almost certainly real and not luck. The company should plan for it. It can add a few minutes to the '
+        'promised time on rainy days, so customers get an ETA the app can actually meet. It can also put more '
+        "riders on shift during rain, so the delay doesn't get worse."
+    ),
+    'A2': (
+        "A Type I error would mean we decide rain slows deliveries when it actually doesn't. Customers would "
+        'then see longer ETAs than needed on rainy days. Some might cancel or order from a competitor because '
+        'the wait looks too long. A Type II error is the opposite: rain really does slow things down, but the '
+        'test fails to catch it. The app would keep showing normal ETAs in the rain, orders would arrive '
+        'late, and customers would feel let down. The 5% significance level we chose sets the risk of a Type '
+        'I error before the test. The very small p-value only tells us that a gap this big would be very '
+        'unlikely if rain made no difference.'
+    ),
+    'A3': (
+        'All five cities deliver in roughly the same time, with medians between 51.5 and 52.5 min. A p-value '
+        "of 0.559 tells us these small gaps could easily be chance. So the company doesn't need separate "
+        'targets for each city. One common ETA target and one rider staffing rule can work everywhere. City '
+        "by itself also isn't a useful predictor of delivery time. Factors like weather are better places to "
+        'look.'
+    ),
+    'A4': (
+        'COD orders get cancelled far more often: 13.6%, compared with 5.0% for card, 5.0% for UPI and 4.2% '
+        'for wallet. That is almost three times as often. With p = 2.9e-39, this pattern is real. The company '
+        'can use payment mode as an input in its cancellation prediction model. It can also give COD orders '
+        'extra attention, for example a quick confirmation message or call before the rider is sent out.'
+    ),
+    'A5': (
+        "No, we can't say that from this data. We only know that COD and cancellations tend to show up "
+        'together. COD customers might differ in other ways. They could be placing bigger orders, ordering '
+        'from farther away, ordering late at night, or using the app for the first time. Any of these could '
+        'be the real reason behind the cancellations. To prove that payment mode itself causes them, we would '
+        'need a controlled experiment. For example, we could randomly give some customers a reason to prepay '
+        'and then compare cancel rates.'
+    ),
+    'A6': (
+        'Our best estimate of the average delivery time is 53.917 min. The 95% CI of 53.625 to 54.208 min is '
+        'the range where the true average most likely lies. In stricter terms: if we took many samples and '
+        'built an interval the same way each time, about 95 out of 100 of those intervals would contain the '
+        'true average. This range is only about the average. A single order can still take much less or much '
+        'more time than this.'
+    ),
+    'A7': (
+        'We split the data into training and test sets before calculating anything. The outlier limits (IQR '
+        'fences), the medians and the most common weather value were all worked out from the training set '
+        'only. Those same values were then applied to the test set without any change. We did it this way '
+        'because the test set is meant to stand in for new, unseen data. If we had used the test data to '
+        'calculate these values, some information from it would have leaked into the training process. This '
+        "is called data leakage. The model's test score would then look better than it really is. Keeping the "
+        'test set untouched gives an honest picture of how the model will perform on real orders.'
+    ),
+}
+assert (round(clear.median(), 1), round(rain.median(), 1)) == (49.7, 55.5) and fmt_p(t1_p) == "3.270e-65"
+assert round(t2.pvalue, 3) == 0.559 and round(min(city_medians), 1) == 51.5 and round(max(city_medians), 1) == 52.5
+assert [round(cancel_by_pay[k] * 100, 1) for k in ("cod", "card", "upi", "wallet")] == [13.6, 5.0, 5.0, 4.2]
+assert f"{chi_p:.1e}" == "2.9e-39"
+assert (f"{m:.3f}", f"{ci_lo:.3f}", f"{ci_hi:.3f}") == ("53.917", "53.625", "54.208")
 
 report = f"""# Part A: Data audit
 
@@ -242,9 +296,7 @@ order value numeric.
 
 * Split 80/20, stratified on `cancelled`, seed 42: **{len(train):,}** train and **{len(test):,}** test rows.
   Cancellation rate is {train.cancelled.mean():.4f} in train and {test.cancelled.mean():.4f} in test.
-* The split happened **before** any statistic was calculated. The IQR fences, medians and the weather mode were
-  learned from the training set only, then applied unchanged to the test set. The test set was never used to learn
-  a statistic.
+* {OWN_WORDS["A7"]}
 * `is_value_outlier` uses training fences [{lo:.2f}, {hi:.2f}] INR on `order_value_inr`. Flagged rows:
   **{n_out_tr}** in train and **{n_out_te}** in test. They are kept, not removed.
 * Fill values learned on train: {fills_txt}.
@@ -292,9 +344,8 @@ NumPy recomputation with `np.unique` + `np.bincount` (no row loops) matches pand
    "At least one sample is not normal (p < 0.05), so the non-parametric Mann-Whitney U test is used; it compares ranks and does not need normality."}
 * {t1_name}: statistic = {t1_stat:.2f}, p = {fmt_p(t1_p)} → {"reject H0" if t1_p < 0.05 else "fail to reject H0"} at 0.05.
   Median clear = {clear.median():.2f} min, rain = {rain.median():.2f} min.
-* Business decision: {decision_1}
-* Type I error here: concluding rain slows deliveries when it does not, so customers get needlessly padded ETAs.
-  Type II error: missing a real rain slowdown, so rainy-day ETAs are too optimistic and customers are let down.
+* Business decision: {OWN_WORDS["A1"]}
+* Type I and Type II errors: {OWN_WORDS["A2"]}
 
 ### 5.2 Five cities
 
@@ -303,7 +354,7 @@ NumPy recomputation with `np.unique` + `np.bincount` (no row loops) matches pand
   {"All look normal, so one-way ANOVA is used." if cities_normal else "Not all are normal, so Kruskal-Wallis is used instead of ANOVA."}
 * {t2_name}: statistic = {t2.statistic:.3f}, p = {fmt_p(t2.pvalue)} → {"reject H0" if t2.pvalue < 0.05 else "fail to reject H0"}.
   City medians (min): {", ".join(f"{k} {v:.2f}" for k, v in city_medians.items())}.
-* Business decision: {decision_2}
+* Business decision: {OWN_WORDS["A3"]}
 
 ### 5.3 Payment mode vs cancellation
 
@@ -320,16 +371,13 @@ Expected under independence:
 
 Cancellation rate by payment mode: {", ".join(f"{k} {v:.4f}" for k, v in cancel_by_pay.items())}.
 
-* Business decision: {decision_3}
-* Association is not cause: COD customers may differ in other ways (order size, distance, time of day), so the
-  link could come from those factors. Only a controlled experiment could show that payment mode itself causes
-  cancellations.
+* Business decision: {OWN_WORDS["A4"]}
+* Is COD the cause? {OWN_WORDS["A5"]}
 
 ### 5.4 Average delivery time
 
 * Mean = {m:.3f} min, s = {s:.3f}, n = {n:,}. 95% CI = mean ± 1.96 × s / √n = **[{ci_lo:.3f}, {ci_hi:.3f}]** min.
-* Meaning: if we repeated this sampling many times, about 95% of intervals built this way would contain the true
-  average delivery time. It is a range for the average, not a range for individual orders.
+* Meaning: {OWN_WORDS["A6"]}
 """
 with open("reports/partA_data_audit.md", "w", encoding="utf-8") as f:
     f.write(report)

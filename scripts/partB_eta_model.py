@@ -253,6 +253,82 @@ def explain_coef(row):
             f"({row.per_unit_min:+.3f} min per unit), holding the rest fixed.")
 
 
+# ---------------------------------------------------------------- my interpretation (own words)
+# Numbers quoted in these paragraphs are checked against the computed values below, so a re-run that
+# changes a number fails loudly instead of leaving stale text.
+OWN_WORDS = {
+    'B1': (
+        'The `freq_counts` feature just records how many orders each restaurant got in the training data, '
+        'across 240 restaurants. It never uses how long those orders took or whether they were cancelled. So '
+        "nothing about the answer the model is trying to predict gets into this feature. It's also something "
+        "we already know when a new order comes in, because a restaurant's past order volume is known "
+        "beforehand. The counts come from the training set only. A restaurant that didn't appear in training "
+        'gets a value of 0, so the test data never shapes the feature.'
+    ),
+    'B2_prep': (
+        'We only know how long the kitchen actually took once the food is ready. By then, the customer has '
+        'already been shown an ETA. Using this column would mean feeding the model information from the '
+        "future. So we dropped it and kept the restaurant's `avg_prep_min`, its usual preparation time, which "
+        'is known in advance.'
+    ),
+    'B2_rider': (
+        'When an order is placed, the dispatch system already knows how many orders the assigned rider is '
+        "carrying. Since this is available at prediction time, it's a fair feature to use."
+    ),
+    'B3_heavy': (
+        'When everything else stays the same, an order in heavy rain takes about 14 minutes longer than one '
+        'in clear weather. This is the biggest single effect in the model. Heavy-rain days need noticeably '
+        'padded ETAs and extra riders on shift.'
+    ),
+    'B3_distance': (
+        'Each extra kilometre adds about 4 minutes to delivery. A 5 km order therefore takes around 21 '
+        'minutes longer than a very short one. This is useful for setting delivery radius limits and for '
+        'pricing longer trips.'
+    ),
+    'B3_rain': (
+        "Normal rain adds about 6 minutes compared with clear weather. That's less than half the heavy-rain "
+        'effect, but still enough that rainy-day ETAs should get a small buffer.'
+    ),
+    'B4': (
+        'Both methods add a penalty that pulls coefficients toward zero, but the pull works differently. '
+        'Ridge squares each coefficient (L2), so its pull gets weaker as a coefficient gets closer to zero. '
+        'The coefficient keeps getting smaller but practically never reaches exactly zero. Lasso uses the '
+        'absolute value (L1), so its pull stays the same strength all the way down. When a feature adds less '
+        "to the fit than that steady pull, Lasso sets its coefficient exactly to zero. That's how Lasso "
+        'dropped 12 features here, including items, hour, rating and the cities. In effect, it also does '
+        'feature selection.'
+    ),
+    'B5a': (
+        'The out-of-bag R² is 0.8408 and the validation R² is 0.8394, which are nearly identical. OOB is '
+        "calculated on rows each tree didn't see during training. Since it matches the real held-out score, "
+        'we can trust OOB as an estimate of how the forest performs on new data. The match also shows the '
+        "forest isn't overfitting much."
+    ),
+    'B5b': (
+        'Impurity importance is calculated from the splits made on the training data. It tends to favour '
+        'continuous features, because they offer many possible split points and so get used more often. '
+        'Permutation importance works differently: it shuffles one feature in the validation data and '
+        'measures how much worse the predictions get. This shows how much the model really relies on that '
+        'feature for unseen orders, so the two rankings can disagree.'
+    ),
+    'B6': (
+        'The errors get bigger as distance grows. RMSE is 4.35 min for short trips and 6.30 min for long '
+        'ones. The worst case is the 91 orders with no distance recorded, where RMSE jumps to 14.18 min. '
+        'Overall, the average miss (MAE) is 4.1 min, and most orders arrive within about 6 minutes of the '
+        "estimate. So the app shouldn't promise one exact minute. It should show a time window that gets "
+        "wider for longer trips, and widest when the distance is missing. The model also can't know about "
+        'kitchen delays or traffic that come up after the order is placed. On unusual days, actual delivery '
+        'times will drift further from the estimate.'
+    ),
+}
+_c = coef_df.set_index('feature')
+assert len(freq_counts) == 240 and round(_c.loc['cat__weather_heavy_rain', 'coef_min'], 2) == 14.03
+assert round(_c.loc['num__distance_km', 'per_unit_min'], 2) == 4.25 and round(_c.loc['cat__weather_rain', 'coef_min'], 2) == 5.96
+assert list(top_coef.feature) == ['cat__weather_heavy_rain', 'num__distance_km', 'cat__weather_rain']
+assert len(lasso_zero) == 12 and (round(rf_oob, 4), round(rf_val_r2, 4)) == (0.8408, 0.8394)
+assert [round(x, 2) for x in by_dist.rmse] == [4.35, 4.95, 6.30, 14.18] and int(by_dist.orders.iloc[3]) == 91
+assert round(t_mae, 1) == 4.1 and round(t_rmse) == 6
+
 report = f"""# Part B Stage 1: Delivery-time model
 
 All numbers are printed by `PYTHONPATH=. python scripts/partB_eta_model.py`.
@@ -272,8 +348,9 @@ The final model must reach {0.7 * baseline_test_rmse:.4f} or lower (a 30% cut).
 `distance_bin` (0-2, 2-5, 5-10, 10+ km).
 
 `freq_counts` is counted once on the training split ({len(freq_counts)} restaurants). A restaurant not seen in
-training gets 0. This is acceptable because it only counts orders; it never looks at delivery time or
-cancellation, so no target information leaks in.
+training gets 0.
+
+{OWN_WORDS["B1"]}
 
 A `ColumnTransformer` then imputes (median / most frequent), scales numbers and one-hot encodes categories with
 `handle_unknown="ignore"`, fitted on training data only. Linear models use `drop="first"`; trees keep every category.
@@ -292,8 +369,11 @@ Linear design matrix: **{X_lin.shape[1]} columns, rank with intercept {rank}** (
 | `cancelled` | excluded | an outcome recorded after the order |
 | `refund_issued` | excluded | recorded after the outcome, so it leaks the answer |
 | `is_value_outlier` | excluded | a data-quality flag, not something the app receives at order time |
-| `prep_time_min` | **dropped** | the actual kitchen time is known only when the food is ready, after the ETA is promised; the restaurant's `avg_prep_min` stands in for it |
-| `rider_load` | **kept** | the dispatch system knows how many orders the rider holds when the order is placed |
+| `prep_time_min` | **dropped** | known only after cooking (see below) |
+| `rider_load` | **kept** | known when the order is placed (see below) |
+
+* `prep_time_min` (removed): {OWN_WORDS["B2_prep"]}
+* `rider_load` (kept): {OWN_WORDS["B2_rider"]}
 
 Part E serves exactly these features.
 
@@ -312,6 +392,12 @@ deviation):
 
 {chr(10).join("* " + explain_coef(r) for r in top_coef.itertuples())}
 
+What these mean:
+
+* heavy_rain, +14.03 min: {OWN_WORDS["B3_heavy"]}
+* distance, +4.25 min per km: {OWN_WORDS["B3_distance"]}
+* rain, +5.96 min: {OWN_WORDS["B3_rain"]}
+
 Baseline categories for the dummies: {", ".join(f"`{k}` = {v}" for k, v in baselines.items())}.
 
 ## 4. Ridge, Lasso and ElasticNet
@@ -324,17 +410,14 @@ Penalty chosen by 5-fold CV over {len(alphas)} log-spaced alphas from {alphas[0]
 {chr(10).join(f"| {n} | {b} | {-g.best_score_:.4f} |" for n, (g, b) in penalised.items())}
 
 Lasso set **{len(lasso_zero)}** coefficients to exactly zero: {", ".join(f"`{z}`" for z in lasso_zero) or "none"}.
-Ridge cannot do this: its squared (L2) penalty shrinks every coefficient smoothly towards zero but its gradient
-vanishes at zero, so a coefficient never lands exactly on it. Lasso's absolute-value (L1) penalty has a corner at
-zero, so small coefficients are pushed all the way there.
+{OWN_WORDS["B4"]}
 
 ## 5. Random forest and XGBoost
 
 Validation split: `train_test_split(train, test_size=0.2, random_state=42)`, reused for every validation number.
 
 * Random forest ({rf_params["n_estimators"]} trees, min_samples_leaf {rf_params["min_samples_leaf"]}): OOB R² =
-  **{rf_oob:.4f}**, validation R² = **{rf_val_r2:.4f}**. They agree closely, so OOB is a fair stand-in for a
-  held-out score.
+  **{rf_oob:.4f}**, validation R² = **{rf_val_r2:.4f}**. {OWN_WORDS["B5a"]}
 * XGBoost with early stopping (patience 50) on the validation split: **best iteration {best_iter}**. Cross-validation
   and the random search use a fixed number of trees, never early stopping.
 
@@ -342,9 +425,7 @@ Validation split: `train_test_split(train, test_size=0.2, random_state=42)`, reu
 |---|---|---|---|---|
 {chr(10).join(f"| {i + 1} | `{a}` | {va:.4f} | `{b}` | {vb:.4f} |" for i, (a, va, b, vb) in enumerate(zip(imp_impurity.head(5).index, imp_impurity.head(5).values, imp_perm.head(5).index, imp_perm.head(5).values)))}
 
-They can differ because impurity importance is measured on training data and favours continuous features with
-many split points, while permutation importance measures how much validation error actually rises when a feature
-is shuffled.
+{OWN_WORDS["B5b"]}
 
 ## 6. Tuning and experiment log
 
@@ -370,15 +451,7 @@ By distance (cut points 3 km and 7 km; missing distances kept separate):
 
 {md_table(by_dist)}
 
-Errors {"grow" if by_dist.iloc[2].rmse > by_dist.iloc[0].rmse else "do not grow"} with distance: RMSE goes from
-{by_dist.iloc[0].rmse:.2f} min for short trips to {by_dist.iloc[2].rmse:.2f} min for long ones. The estimate should
-therefore be shown as a range whose width grows with distance (for example ± one RMSE of that distance band) rather
-than a single minute.
-
-In plain terms: a typical prediction is off by about {t_mae:.1f} minutes, and most orders land within about
-{t_rmse:.0f} minutes of the estimate. The model cannot see kitchen delays or traffic that happen after the order
-is placed, so unusual days will be worse. The least reliable segment is **{worst.distance_band}**
-(RMSE {worst.rmse:.2f} min, {int(worst.orders)} orders).
+{OWN_WORDS["B6"]}
 
 ## 8. Saved model
 

@@ -164,6 +164,26 @@ rec = (f"Serve the **{'MLP' if mlp_wins else 'Stage 2 model'}**. "
          f"{int(y_all.sum())} cancellations to learn from, a larger model has little extra signal to find.")
 print(f"Recommendation ({len(rec.replace('**', '').split())} words)")
 
+# ---------------------------------------------------------------- my interpretation (own words)
+# Numbers quoted in these paragraphs are checked against the computed values below, so a re-run that
+# changes a number fails loudly instead of leaving stale text.
+OWN_WORDS = {
+    'B12': (
+        "We recommend serving the Stage 2 model. It's ahead on both measures that matter. Its PR-AUC is "
+        "higher (0.331 against the MLP's 0.278), and it's cheaper on errors, costing 5443 per 1,000 orders "
+        "against 5725. The neural network doesn't bring any gain that would justify its extra complexity. "
+        'Stage 2 is also easier to trust: its coefficients and SHAP values show an operations manager why a '
+        "particular order was flagged as risky. The network's 4,481 weights can't explain that. Stage 2 also "
+        'costs less to run and maintain. With only about 626 cancellations to learn from, a bigger model just '
+        "doesn't have much extra signal to find."
+    ),
+}
+assert not mlp_wins and (round(s2.pr_auc, 3), round(mlp.pr_auc, 3)) == (0.331, 0.278)
+assert (round(s2.cost_per_1000), round(mlp.cost_per_1000)) == (5443, 5725) and counted == 4481 and int(y_all.sum()) == 626
+rec = OWN_WORDS['B12']
+assert len(rec.split()) <= 150, 'the brief allows at most 150 words'
+print(f"Recommendation in my words ({len(rec.split())} words)")
+
 report = f"""# Part B Stage 3: Neural network challenger
 
 All numbers are printed by `PYTHONPATH=. python scripts/partB_neural_challenger.py`.

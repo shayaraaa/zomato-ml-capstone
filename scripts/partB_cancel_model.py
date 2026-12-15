@@ -242,6 +242,60 @@ with open("models/cancel_meta.json", "w") as f:
                "test_pr_auc": test_pr_auc, "test_positive_rate": float(pos_rate_test)}, f, indent=1)
 
 # ---------------------------------------------------------------- report
+# ---------------------------------------------------------------- my interpretation (own words)
+# Numbers quoted in these paragraphs are checked against the computed values below, so a re-run that
+# changes a number fails loudly instead of leaving stale text.
+OWN_WORDS = {
+    'B7': (
+        'Only about 6.5% of orders get cancelled. A model that simply says "not cancelled" for every order '
+        'still scores 93.44% accuracy while catching zero cancellations. Accuracy mostly rewards being right '
+        'on the large group of normal orders. ROC-AUC can also look better than it should, because its false- '
+        'positive rate divides by that huge pool of non-cancelled orders, which makes a lot of false alarms '
+        'look small. PR-AUC only looks at the rare cancellations: how many the model finds and how often its '
+        "flags are correct. That's where the money is lost. A no-skill model scores just 0.0656 on PR-AUC, so "
+        'it gives an honest baseline.'
+    ),
+    'B8': (
+        "A score of 0.9978 means the model was almost never wrong, and that doesn't happen when predicting "
+        'real human behaviour. The cause was two columns that only exist after the outcome. A refund is '
+        'issued because an order was cancelled, so the refund column basically gives the answer away. '
+        'Delivery time is only filled in once an order is delivered, which also hints at whether it was '
+        'cancelled. Neither column is available at the moment we need to predict, when the order is placed. '
+        'So both were removed.'
+    ),
+    'B9': (
+        'Class weights tell the model that missing a cancellation costs more than raising a false alarm. '
+        'During training, the model then pushes its predicted cancel probabilities higher. At the same 0.5 '
+        'cutoff, it flags many more orders. It caught 114 cancellations (recall 0.73) instead of 13 (recall '
+        '0.08). The cost is that most of its flags are now wrong: precision falls from 0.65 to 0.16. Which '
+        'version is better depends on whether a missed cancellation or an unnecessary check costs the '
+        'business more.'
+    ),
+    'B10': (
+        'The best approach, the default logistic model, scored a PR-AUC of 0.2625 ± 0.033. Second place was '
+        'only 0.0018 behind it. That gap is much smaller than the normal variation of 0.033 between cross- '
+        'validation folds. A different random split could easily put the second model on top. So we treat the '
+        "top two as a tie and don't call one clearly better. In that case, the simpler model is the sensible "
+        'pick.'
+    ),
+    'B11': (
+        "A tree with no depth limit keeps splitting until it fits every training row perfectly. That's why it "
+        "scores 1.000 on training data. It's learning noise rather than real patterns, so on new data it "
+        'falls to 0.098. Pruning limits how deep the tree can grow and how small its leaves can be. This '
+        'makes it keep only the patterns that hold up in general. The gap between train and test shrinks from '
+        '0.902 to 0.019, and the test score improves as well.'
+    ),
+}
+assert round(pos_rate_test * 100, 1) == 6.6 and f'{acc_always0:.2%}' == '93.44%' and round(pos_rate_test, 4) == 0.0656
+assert round(leak_auc, 4) == 0.9978
+_lr = lr_df.set_index('model')
+assert (int(_lr.loc['default', 'TP']), int(_lr.loc['class_weight=balanced', 'TP'])) == (13, 114)
+assert [round(_lr.loc['class_weight=balanced', 'recall'], 2), round(_lr.loc['default', 'recall'], 2)] == [0.73, 0.08]
+assert [round(_lr.loc['default', 'precision'], 2), round(_lr.loc['class_weight=balanced', 'precision'], 2)] == [0.65, 0.16]
+assert round(cmp_df.loc[0, 'pr_auc'], 4) == 0.2625 and round(cmp_df.loc[0, 'pr_auc_std'], 3) == 0.033 and round(gap, 4) == 0.0018 and close_call
+assert (round(tree_df.train_pr_auc[0], 3), round(tree_df.test_pr_auc[0], 3)) == (1.0, 0.098)
+assert (round(tree_df.gap[0], 3), round(tree_df.gap[1], 3)) == (0.902, 0.019) and tree_df.test_pr_auc[1] > tree_df.test_pr_auc[0]
+
 report = f"""# Part B Stage 2: Cancellation risk
 
 All numbers are printed by `PYTHONPATH=. python scripts/partB_cancel_model.py`. Preprocessing reuses Stage 1:
@@ -259,15 +313,12 @@ Positive class: `cancelled = 1` (the order is cancelled).
 Always predicting "not cancelled" scores **{acc_always0:.2%} accuracy** on test while catching no cancellations.
 The no-skill PR-AUC equals the positive rate, **{pos_rate_test:.4f}**.
 
-Accuracy is dominated by the ~93% of orders that are not cancelled, so a useless model looks excellent. ROC-AUC
-also flatters, because its false-positive rate divides by that huge negative class; PR-AUC looks only at how
-precise the model is on the rare cancellations it finds, which is what costs money here.
+{OWN_WORDS["B7"]}
 
 ## 10. Leakage demonstration
 
 A logistic regression given `refund_issued` and `delivery_time_min` reaches a test **ROC-AUC of {leak_auc:.4f}**.
-That is too good to be true: a refund is issued *because* an order was cancelled, and the delivery time is only
-known once the order is delivered. Neither exists when the order is placed, so both are removed.
+{OWN_WORDS["B8"]}
 
 Updated leakage register (Stage 1 register still applies):
 
@@ -288,24 +339,20 @@ Five test orders, probability beside the 0.5 decision:
 
 {md_table(five)}
 
-Class weights raise the weight of each cancellation so the model's probabilities move up; at 0.5 it flags many
-more orders, trading precision for recall.
+{OWN_WORDS["B9"]}
 
 ## 12. Five approaches (same stratified 5-fold split, shuffled, seed 42)
 
 {md_table(cmp_df)}
 
-Best by mean PR-AUC: **{best_name}**. The gap to second place is {gap:.4f}, which is
-{"**less than one standard deviation**, so the top two are effectively tied" if close_call else "more than one standard deviation"}.
+Best by mean PR-AUC: **{best_name}**. {OWN_WORDS["B10"]}
 SMOTE is inside an `imblearn` pipeline, so synthetic rows are created only from the training folds.
 
 ## 13. Decision tree
 
 {md_table(tree_df)}
 
-The unlimited tree memorises the training set (train PR-AUC {tree_df.train_pr_auc[0]:.3f}) and falls to
-{tree_df.test_pr_auc[0]:.3f} on test; pruning (depth and minimum leaf size chosen by CV PR-AUC) shrinks the gap from
-{tree_df.gap[0]:.3f} to {tree_df.gap[1]:.3f} and gives a better test score.
+{OWN_WORDS["B11"]}
 
 Root Gini by hand: 1 − ({pos}/{len(y)})² − ({neg}/{len(y)})² = **{root_gini_hand:.12f}**; tree root impurity
 {root_gini_tree:.12f} (difference below 1e-9).

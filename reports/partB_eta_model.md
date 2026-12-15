@@ -17,8 +17,9 @@ The final model must reach 10.3247 or lower (a 30% cut).
 `distance_bin` (0-2, 2-5, 5-10, 10+ km).
 
 `freq_counts` is counted once on the training split (240 restaurants). A restaurant not seen in
-training gets 0. This is acceptable because it only counts orders; it never looks at delivery time or
-cancellation, so no target information leaks in.
+training gets 0.
+
+The `freq_counts` feature just records how many orders each restaurant got in the training data, across 240 restaurants. It never uses how long those orders took or whether they were cancelled. So nothing about the answer the model is trying to predict gets into this feature. It's also something we already know when a new order comes in, because a restaurant's past order volume is known beforehand. The counts come from the training set only. A restaurant that didn't appear in training gets a value of 0, so the test data never shapes the feature.
 
 A `ColumnTransformer` then imputes (median / most frequent), scales numbers and one-hot encodes categories with
 `handle_unknown="ignore"`, fitted on training data only. Linear models use `drop="first"`; trees keep every category.
@@ -37,8 +38,11 @@ Linear design matrix: **33 columns, rank with intercept 34** (= columns + 1, so 
 | `cancelled` | excluded | an outcome recorded after the order |
 | `refund_issued` | excluded | recorded after the outcome, so it leaks the answer |
 | `is_value_outlier` | excluded | a data-quality flag, not something the app receives at order time |
-| `prep_time_min` | **dropped** | the actual kitchen time is known only when the food is ready, after the ETA is promised; the restaurant's `avg_prep_min` stands in for it |
-| `rider_load` | **kept** | the dispatch system knows how many orders the rider holds when the order is placed |
+| `prep_time_min` | **dropped** | known only after cooking (see below) |
+| `rider_load` | **kept** | known when the order is placed (see below) |
+
+* `prep_time_min` (removed): We only know how long the kitchen actually took once the food is ready. By then, the customer has already been shown an ETA. Using this column would mean feeding the model information from the future. So we dropped it and kept the restaurant's `avg_prep_min`, its usual preparation time, which is known in advance.
+* `rider_load` (kept): When an order is placed, the dispatch system already knows how many orders the assigned rider is carrying. Since this is available at prediction time, it's a fair feature to use.
 
 Part E serves exactly these features.
 
@@ -79,6 +83,12 @@ deviation):
 * `num__distance_km`: +11.53 min per one standard deviation of `distance_km` (+4.251 min per unit), holding the rest fixed.
 * `cat__weather_rain`: +5.96 min for `weather` = rain compared with the baseline category `clear`, holding the rest fixed.
 
+What these mean:
+
+* heavy_rain, +14.03 min: When everything else stays the same, an order in heavy rain takes about 14 minutes longer than one in clear weather. This is the biggest single effect in the model. Heavy-rain days need noticeably padded ETAs and extra riders on shift.
+* distance, +4.25 min per km: Each extra kilometre adds about 4 minutes to delivery. A 5 km order therefore takes around 21 minutes longer than a very short one. This is useful for setting delivery radius limits and for pricing longer trips.
+* rain, +5.96 min: Normal rain adds about 6 minutes compared with clear weather. That's less than half the heavy-rain effect, but still enough that rainy-day ETAs should get a small buffer.
+
 Baseline categories for the dummies: `city` = Bengaluru, `weather` = clear, `payment_mode` = card, `cuisine` = Biryani, `distance_bin` = 0-2km.
 
 ## 4. Ridge, Lasso and ElasticNet
@@ -93,17 +103,14 @@ Penalty chosen by 5-fold CV over 10 log-spaced alphas from 0.001 to 100
 | elasticnet | {'alpha': 0.003593813663804626, 'l1_ratio': 0.8} | 5.4155 |
 
 Lasso set **12** coefficients to exactly zero: `num__items`, `num__hour`, `num__hour_sin`, `num__rating`, `num__rest_order_count`, `cat__city_Delhi`, `cat__city_Mumbai`, `cat__city_Pune`, `cat__payment_mode_cod`, `cat__payment_mode_wallet`, `cat__cuisine_North Indian`, `cat__cuisine_Pizza`.
-Ridge cannot do this: its squared (L2) penalty shrinks every coefficient smoothly towards zero but its gradient
-vanishes at zero, so a coefficient never lands exactly on it. Lasso's absolute-value (L1) penalty has a corner at
-zero, so small coefficients are pushed all the way there.
+Both methods add a penalty that pulls coefficients toward zero, but the pull works differently. Ridge squares each coefficient (L2), so its pull gets weaker as a coefficient gets closer to zero. The coefficient keeps getting smaller but practically never reaches exactly zero. Lasso uses the absolute value (L1), so its pull stays the same strength all the way down. When a feature adds less to the fit than that steady pull, Lasso sets its coefficient exactly to zero. That's how Lasso dropped 12 features here, including items, hour, rating and the cities. In effect, it also does feature selection.
 
 ## 5. Random forest and XGBoost
 
 Validation split: `train_test_split(train, test_size=0.2, random_state=42)`, reused for every validation number.
 
 * Random forest (200 trees, min_samples_leaf 5): OOB R² =
-  **0.8408**, validation R² = **0.8394**. They agree closely, so OOB is a fair stand-in for a
-  held-out score.
+  **0.8408**, validation R² = **0.8394**. The out-of-bag R² is 0.8408 and the validation R² is 0.8394, which are nearly identical. OOB is calculated on rows each tree didn't see during training. Since it matches the real held-out score, we can trust OOB as an estimate of how the forest performs on new data. The match also shows the forest isn't overfitting much.
 * XGBoost with early stopping (patience 50) on the validation split: **best iteration 177**. Cross-validation
   and the random search use a fixed number of trees, never early stopping.
 
@@ -115,9 +122,7 @@ Validation split: `train_test_split(train, test_size=0.2, random_state=42)`, reu
 | 4 | `cat__distance_bin_5-10km` | 0.0564 | `num__distance_x_rain` | 0.0460 |
 | 5 | `num__distance_x_rain` | 0.0553 | `cat__weather_clear` | 0.0277 |
 
-They can differ because impurity importance is measured on training data and favours continuous features with
-many split points, while permutation importance measures how much validation error actually rises when a feature
-is shuffled.
+Impurity importance is calculated from the splits made on the training data. It tends to favour continuous features, because they offer many possible split points and so get used more often. Permutation importance works differently: it shuffles one feature in the validation data and measures how much worse the predictions get. This shows how much the model really relies on that feature for unseen orders, so the two rankings can disagree.
 
 ## 6. Tuning and experiment log
 
@@ -168,15 +173,7 @@ By distance (cut points 3 km and 7 km; missing distances kept separate):
 | long (>=7 km) | 331 | 6.3028 | 6.3073 |
 | missing distance | 91 | 14.1758 | 14.1703 |
 
-Errors grow with distance: RMSE goes from
-4.35 min for short trips to 6.30 min for long ones. The estimate should
-therefore be shown as a range whose width grows with distance (for example ± one RMSE of that distance band) rather
-than a single minute.
-
-In plain terms: a typical prediction is off by about 4.1 minutes, and most orders land within about
-6 minutes of the estimate. The model cannot see kitchen delays or traffic that happen after the order
-is placed, so unusual days will be worse. The least reliable segment is **missing distance**
-(RMSE 14.18 min, 91 orders).
+The errors get bigger as distance grows. RMSE is 4.35 min for short trips and 6.30 min for long ones. The worst case is the 91 orders with no distance recorded, where RMSE jumps to 14.18 min. Overall, the average miss (MAE) is 4.1 min, and most orders arrive within about 6 minutes of the estimate. So the app shouldn't promise one exact minute. It should show a time window that gets wider for longer trips, and widest when the distance is missing. The model also can't know about kitchen delays or traffic that come up after the order is placed. On unusual days, actual delivery times will drift further from the estimate.
 
 ## 8. Saved model
 

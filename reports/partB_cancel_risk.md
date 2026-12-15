@@ -15,15 +15,12 @@ Positive class: `cancelled = 1` (the order is cancelled).
 Always predicting "not cancelled" scores **93.44% accuracy** on test while catching no cancellations.
 The no-skill PR-AUC equals the positive rate, **0.0656**.
 
-Accuracy is dominated by the ~93% of orders that are not cancelled, so a useless model looks excellent. ROC-AUC
-also flatters, because its false-positive rate divides by that huge negative class; PR-AUC looks only at how
-precise the model is on the rare cancellations it finds, which is what costs money here.
+Only about 6.5% of orders get cancelled. A model that simply says "not cancelled" for every order still scores 93.44% accuracy while catching zero cancellations. Accuracy mostly rewards being right on the large group of normal orders. ROC-AUC can also look better than it should, because its false- positive rate divides by that huge pool of non-cancelled orders, which makes a lot of false alarms look small. PR-AUC only looks at the rare cancellations: how many the model finds and how often its flags are correct. That's where the money is lost. A no-skill model scores just 0.0656 on PR-AUC, so it gives an honest baseline.
 
 ## 10. Leakage demonstration
 
 A logistic regression given `refund_issued` and `delivery_time_min` reaches a test **ROC-AUC of 0.9978**.
-That is too good to be true: a refund is issued *because* an order was cancelled, and the delivery time is only
-known once the order is delivered. Neither exists when the order is placed, so both are removed.
+A score of 0.9978 means the model was almost never wrong, and that doesn't happen when predicting real human behaviour. The cause was two columns that only exist after the outcome. A refund is issued because an order was cancelled, so the refund column basically gives the answer away. Delivery time is only filled in once an order is delivered, which also hints at whether it was cancelled. Neither column is available at the moment we need to predict, when the order is placed. So both were removed.
 
 Updated leakage register (Stage 1 register still applies):
 
@@ -53,8 +50,7 @@ Five test orders, probability beside the 0.5 decision:
 | 104708.0000 | 0.0000 | 0.0074 | 0.0000 | 0.1032 | 0.0000 |
 | 101619.0000 | 1.0000 | 0.5574 | 1.0000 | 0.9456 | 1.0000 |
 
-Class weights raise the weight of each cancellation so the model's probabilities move up; at 0.5 it flags many
-more orders, trading precision for recall.
+Class weights tell the model that missing a cancellation costs more than raising a false alarm. During training, the model then pushes its predicted cancel probabilities higher. At the same 0.5 cutoff, it flags many more orders. It caught 114 cancellations (recall 0.73) instead of 13 (recall 0.08). The cost is that most of its flags are now wrong: precision falls from 0.65 to 0.16. Which version is better depends on whether a missed cancellation or an unnecessary check costs the business more.
 
 ## 12. Five approaches (same stratified 5-fold split, shuffled, seed 42)
 
@@ -66,8 +62,7 @@ more orders, trading precision for recall.
 | (c) logistic + SMOTE | 0.1525 | 0.6854 | 0.2495 | 0.2497 | 0.0268 | 0.7739 |
 | (d) random forest class weights | 0.2920 | 0.3372 | 0.3121 | 0.2421 | 0.0294 | 0.7667 |
 
-Best by mean PR-AUC: **(a) logistic default**. The gap to second place is 0.0018, which is
-**less than one standard deviation**, so the top two are effectively tied.
+Best by mean PR-AUC: **(a) logistic default**. The best approach, the default logistic model, scored a PR-AUC of 0.2625 ± 0.033. Second place was only 0.0018 behind it. That gap is much smaller than the normal variation of 0.033 between cross- validation folds. A different random split could easily put the second model on top. So we treat the top two as a tie and don't call one clearly better. In that case, the simpler model is the sensible pick.
 SMOTE is inside an `imblearn` pipeline, so synthetic rows are created only from the training folds.
 
 ## 13. Decision tree
@@ -77,14 +72,15 @@ SMOTE is inside an `imblearn` pipeline, so synthetic rows are created only from 
 | unlimited | 26 | 763 | 1.0000 | 0.0984 | 0.9016 |
 | pruned {'max_depth': 4, 'min_samples_leaf': 20} | 4 | 16 | 0.2448 | 0.2261 | 0.0186 |
 
-The unlimited tree memorises the training set (train PR-AUC 1.000) and falls to
-0.098 on test; pruning (depth and minimum leaf size chosen by CV PR-AUC) shrinks the gap from
-0.902 to 0.019 and gives a better test score.
+A tree with no depth limit keeps splitting until it fits every training row perfectly. That's why it scores 1.000 on training data. It's learning noise rather than real patterns, so on new data it falls to 0.098. Pruning limits how deep the tree can grow and how small its leaves can be. This makes it keep only the patterns that hold up in general. The gap between train and test shrinks from 0.902 to 0.019, and the test score improves as well.
 
 Root Gini by hand: 1 − (626/9568)² − (8942/9568)² = **0.122291609574**; tree root impurity
 0.122291609574 (difference below 1e-9).
 
-Pruned rules (depth ≤ 4):
+Pruned rules (depth ≤ 4). Numeric thresholds are in standardised units (z-scores) because the tree sees the
+scaled matrix; one-hot columns split at 0.5 (absent / present). Many leaves predict class 0 on both sides
+because cancellations are rare: the splits still separate higher- from lower-risk groups even when neither
+side passes 50%.
 
 ```
 |--- distance_x_load <= 1.072

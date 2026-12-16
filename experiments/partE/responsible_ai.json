@@ -1,0 +1,500 @@
+{
+ "threshold": 0.11,
+ "overall_tpr": 0.5477707006369427,
+ "train_tpr": 0.5383386581469649,
+ "fairness": [
+  {
+   "city": "Bengaluru",
+   "orders": 518,
+   "actual_cancellations": 33,
+   "selection_rate": 0.16216216216216217,
+   "tpr": 0.48484848484848486,
+   "fpr": 0.1402061855670103,
+   "precision": 0.19047619047619047
+  },
+  {
+   "city": "Delhi",
+   "orders": 450,
+   "actual_cancellations": 25,
+   "selection_rate": 0.13555555555555557,
+   "tpr": 0.48,
+   "fpr": 0.11529411764705882,
+   "precision": 0.19672131147540983
+  },
+  {
+   "city": "Hyderabad",
+   "orders": 426,
+   "actual_cancellations": 29,
+   "selection_rate": 0.15258215962441316,
+   "tpr": 0.6551724137931034,
+   "fpr": 0.11586901763224182,
+   "precision": 0.2923076923076923
+  },
+  {
+   "city": "Mumbai",
+   "orders": 525,
+   "actual_cancellations": 29,
+   "selection_rate": 0.2019047619047619,
+   "tpr": 0.6206896551724138,
+   "fpr": 0.1774193548387097,
+   "precision": 0.16981132075471697
+  },
+  {
+   "city": "Pune",
+   "orders": 473,
+   "actual_cancellations": 41,
+   "selection_rate": 0.14799154334038056,
+   "tpr": 0.5121951219512195,
+   "fpr": 0.11342592592592593,
+   "precision": 0.3
+  }
+ ],
+ "fairness_summary": {
+  "demographic_parity_difference": 0.06634920634920632,
+  "equal_opportunity_difference": 0.17517241379310344,
+  "selection_ratio": 0.6713836477987423,
+  "selection_ratio_below_0_80": true
+ },
+ "fix_thresholds": {
+  "Bengaluru": 0.09,
+  "Delhi": 0.1,
+  "Hyderabad": 0.1,
+  "Mumbai": 0.13,
+  "Pune": 0.09
+ },
+ "fix_fairness": [
+  {
+   "city": "Bengaluru",
+   "orders": 518,
+   "actual_cancellations": 33,
+   "selection_rate": 0.21814671814671815,
+   "tpr": 0.6060606060606061,
+   "fpr": 0.19175257731958764,
+   "precision": 0.17699115044247787
+  },
+  {
+   "city": "Delhi",
+   "orders": 450,
+   "actual_cancellations": 25,
+   "selection_rate": 0.1511111111111111,
+   "tpr": 0.52,
+   "fpr": 0.12941176470588237,
+   "precision": 0.19117647058823528
+  },
+  {
+   "city": "Hyderabad",
+   "orders": 426,
+   "actual_cancellations": 29,
+   "selection_rate": 0.176056338028169,
+   "tpr": 0.6896551724137931,
+   "fpr": 0.1385390428211587,
+   "precision": 0.26666666666666666
+  },
+  {
+   "city": "Mumbai",
+   "orders": 525,
+   "actual_cancellations": 29,
+   "selection_rate": 0.16380952380952382,
+   "tpr": 0.6206896551724138,
+   "fpr": 0.13709677419354838,
+   "precision": 0.20930232558139536
+  },
+  {
+   "city": "Pune",
+   "orders": 473,
+   "actual_cancellations": 41,
+   "selection_rate": 0.17758985200845667,
+   "tpr": 0.5609756097560976,
+   "fpr": 0.1412037037037037,
+   "precision": 0.27380952380952384
+  }
+ ],
+ "fix_summary": {
+  "demographic_parity_difference": 0.06703560703560704,
+  "equal_opportunity_difference": 0.16965517241379313,
+  "selection_ratio": 0.6927040314650934,
+  "selection_ratio_below_0_80": true
+ },
+ "cost_base": 5443.14381270903,
+ "cost_fix": 5242.47491638796,
+ "privacy": [
+  {
+   "file": "orders.csv",
+   "column": "order_id",
+   "class": "direct identifier",
+   "reason": "a unique key that points to one customer's single order"
+  },
+  {
+   "file": "orders.csv",
+   "column": "customer_id",
+   "class": "direct identifier",
+   "reason": "a unique key that points to one person"
+  },
+  {
+   "file": "orders.csv",
+   "column": "restaurant_id",
+   "class": "quasi-identifier",
+   "reason": "where someone ordered from; with time and city it narrows down a person"
+  },
+  {
+   "file": "orders.csv",
+   "column": "order_ts",
+   "class": "quasi-identifier",
+   "reason": "exact time of an order; combined with city and restaurant it can single someone out"
+  },
+  {
+   "file": "orders.csv",
+   "column": "city",
+   "class": "quasi-identifier",
+   "reason": "location; harmless alone, identifying in combination"
+  },
+  {
+   "file": "orders.csv",
+   "column": "items",
+   "class": "non-identifying",
+   "reason": "basket size alone says nothing about who ordered"
+  },
+  {
+   "file": "orders.csv",
+   "column": "order_value_inr",
+   "class": "quasi-identifier",
+   "reason": "unusual amounts (e.g. 39,937) can point to one order"
+  },
+  {
+   "file": "orders.csv",
+   "column": "distance_km",
+   "class": "quasi-identifier",
+   "reason": "distance from a known restaurant hints at the home location"
+  },
+  {
+   "file": "orders.csv",
+   "column": "prep_time_min",
+   "class": "non-identifying",
+   "reason": "kitchen time, about the restaurant not the person"
+  },
+  {
+   "file": "orders.csv",
+   "column": "rider_load",
+   "class": "non-identifying",
+   "reason": "about the rider's queue, not the customer"
+  },
+  {
+   "file": "orders.csv",
+   "column": "weather",
+   "class": "non-identifying",
+   "reason": "same for everyone in the city at that time"
+  },
+  {
+   "file": "orders.csv",
+   "column": "payment_mode",
+   "class": "quasi-identifier",
+   "reason": "habit that slightly narrows a group (e.g. COD users)"
+  },
+  {
+   "file": "orders.csv",
+   "column": "promo_used",
+   "class": "non-identifying",
+   "reason": "very common yes/no flag"
+  },
+  {
+   "file": "orders.csv",
+   "column": "delivery_time_min",
+   "class": "non-identifying",
+   "reason": "outcome of the delivery, not a personal trait"
+  },
+  {
+   "file": "orders.csv",
+   "column": "cancelled",
+   "class": "non-identifying",
+   "reason": "outcome flag"
+  },
+  {
+   "file": "orders.csv",
+   "column": "refund_issued",
+   "class": "non-identifying",
+   "reason": "outcome flag"
+  },
+  {
+   "file": "restaurants.csv",
+   "column": "restaurant_id",
+   "class": "non-identifying",
+   "reason": "identifies a business, not a person"
+  },
+  {
+   "file": "restaurants.csv",
+   "column": "cuisine",
+   "class": "non-identifying",
+   "reason": "business attribute"
+  },
+  {
+   "file": "restaurants.csv",
+   "column": "rating",
+   "class": "non-identifying",
+   "reason": "business attribute"
+  },
+  {
+   "file": "restaurants.csv",
+   "column": "avg_prep_min",
+   "class": "non-identifying",
+   "reason": "business attribute"
+  },
+  {
+   "file": "restaurants.csv",
+   "column": "price_tier",
+   "class": "non-identifying",
+   "reason": "business attribute"
+  },
+  {
+   "file": "customers.csv",
+   "column": "customer_id",
+   "class": "direct identifier",
+   "reason": "a unique key that points to one person"
+  },
+  {
+   "file": "customers.csv",
+   "column": "city",
+   "class": "quasi-identifier",
+   "reason": "location"
+  },
+  {
+   "file": "customers.csv",
+   "column": "monthly_orders",
+   "class": "quasi-identifier",
+   "reason": "behaviour profile; rare values stand out"
+  },
+  {
+   "file": "customers.csv",
+   "column": "avg_order_value_inr",
+   "class": "quasi-identifier",
+   "reason": "spending profile; rare values stand out"
+  },
+  {
+   "file": "customers.csv",
+   "column": "promo_share",
+   "class": "quasi-identifier",
+   "reason": "behaviour profile"
+  },
+  {
+   "file": "customers.csv",
+   "column": "late_night_share",
+   "class": "quasi-identifier",
+   "reason": "reveals daily routine"
+  },
+  {
+   "file": "interactions.csv",
+   "column": "user_id",
+   "class": "direct identifier",
+   "reason": "a unique key that points to one person"
+  },
+  {
+   "file": "interactions.csv",
+   "column": "restaurant_id",
+   "class": "quasi-identifier",
+   "reason": "a set of rated restaurants is close to a fingerprint"
+  },
+  {
+   "file": "interactions.csv",
+   "column": "rating",
+   "class": "quasi-identifier",
+   "reason": "personal opinions; together with restaurants they can re-identify someone"
+  },
+  {
+   "file": "tickets.csv",
+   "column": "ticket_id",
+   "class": "direct identifier",
+   "reason": "points to one customer's complaint"
+  },
+  {
+   "file": "tickets.csv",
+   "column": "text",
+   "class": "direct identifier",
+   "reason": "free text can contain names, phone numbers or addresses"
+  },
+  {
+   "file": "tickets.csv",
+   "column": "category",
+   "class": "non-identifying",
+   "reason": "one of six labels"
+  },
+  {
+   "file": "help_center.json",
+   "column": "doc_id",
+   "class": "non-identifying",
+   "reason": "public policy id"
+  },
+  {
+   "file": "help_center.json",
+   "column": "text",
+   "class": "non-identifying",
+   "reason": "public policy text"
+  },
+  {
+   "file": "golden_set.json",
+   "column": "question",
+   "class": "non-identifying",
+   "reason": "written test questions, no real customer"
+  },
+  {
+   "file": "golden_set.json",
+   "column": "expected_doc_id",
+   "class": "non-identifying",
+   "reason": "policy id"
+  },
+  {
+   "file": "anomaly_truth.csv",
+   "column": "order_id",
+   "class": "direct identifier",
+   "reason": "a unique key that points to one customer's order"
+  }
+ ],
+ "bands": [
+  {
+   "band": "no action",
+   "probability": "[0.00, 0.11)",
+   "orders_per_1000_oof": 838.8377926421406,
+   "orders_per_1000_test": 838.628762541806,
+   "cancel_rate_in_band_test": 0.0353938185443669,
+   "action_cost_per_1000_inr": 0.0
+  },
+  {
+   "band": "confirmation message",
+   "probability": "[0.11, 0.30)",
+   "orders_per_1000_oof": 134.61538461538458,
+   "orders_per_1000_test": 128.76254180602007,
+   "cancel_rate_in_band_test": 0.14935064935064934,
+   "action_cost_per_1000_inr": 0.0
+  },
+  {
+   "band": "human call",
+   "probability": ">= 0.30",
+   "orders_per_1000_oof": 26.546822742474898,
+   "orders_per_1000_test": 32.608695652173914,
+   "cancel_rate_in_band_test": 0.5128205128205128,
+   "action_cost_per_1000_inr": 796.404682274247
+  }
+ ],
+ "break_even_save_rate": 0.48750000000000004,
+ "call_cost": 30,
+ "high_band": 0.3,
+ "eta_segments": [
+  {
+   "segment": "city = Bengaluru",
+   "orders": 518,
+   "rmse": 5.279721962757477,
+   "mean_error": -0.011242430941104721
+  },
+  {
+   "segment": "city = Delhi",
+   "orders": 450,
+   "rmse": 5.475871695210309,
+   "mean_error": -0.1582955976763
+  },
+  {
+   "segment": "city = Hyderabad",
+   "orders": 426,
+   "rmse": 5.431939165463527,
+   "mean_error": 0.050763757754101003
+  },
+  {
+   "segment": "city = Mumbai",
+   "orders": 525,
+   "rmse": 5.4221935937019445,
+   "mean_error": -0.18635796398042317
+  },
+  {
+   "segment": "city = Pune",
+   "orders": 473,
+   "rmse": 6.25720205840394,
+   "mean_error": 0.2908217788014918
+  },
+  {
+   "segment": "weather = clear",
+   "orders": 1670,
+   "rmse": 5.62300236897593,
+   "mean_error": 0.0009271550043013726
+  },
+  {
+   "segment": "weather = heavy_rain",
+   "orders": 184,
+   "rmse": 5.067529364201091,
+   "mean_error": 0.38333818263618247
+  },
+  {
+   "segment": "weather = missing",
+   "orders": 46,
+   "rmse": 6.450624389971848,
+   "mean_error": -2.4652246870211756
+  },
+  {
+   "segment": "weather = rain",
+   "orders": 492,
+   "rmse": 5.5243592893208975,
+   "mean_error": 0.05204734562100902
+  }
+ ],
+ "cancel_segments": [
+  {
+   "segment": "city = Bengaluru",
+   "orders": 518,
+   "cancellations": 33,
+   "pr_auc": 0.21774958161518373,
+   "positive_rate": 0.0637065637065637
+  },
+  {
+   "segment": "city = Delhi",
+   "orders": 450,
+   "cancellations": 25,
+   "pr_auc": 0.3452008600037976,
+   "positive_rate": 0.05555555555555555
+  },
+  {
+   "segment": "city = Hyderabad",
+   "orders": 426,
+   "cancellations": 29,
+   "pr_auc": 0.45994608312427043,
+   "positive_rate": 0.06807511737089202
+  },
+  {
+   "segment": "city = Mumbai",
+   "orders": 525,
+   "cancellations": 29,
+   "pr_auc": 0.2963153988981746,
+   "positive_rate": 0.05523809523809524
+  },
+  {
+   "segment": "city = Pune",
+   "orders": 473,
+   "cancellations": 41,
+   "pr_auc": 0.4329838151609803,
+   "positive_rate": 0.08668076109936575
+  },
+  {
+   "segment": "payment_mode = card",
+   "orders": 466,
+   "cancellations": 23,
+   "pr_auc": 0.19444755720222506,
+   "positive_rate": 0.04935622317596566
+  },
+  {
+   "segment": "payment_mode = cod",
+   "orders": 482,
+   "cancellations": 63,
+   "pr_auc": 0.4849037553542284,
+   "positive_rate": 0.13070539419087138
+  },
+  {
+   "segment": "payment_mode = upi",
+   "orders": 1227,
+   "cancellations": 62,
+   "pr_auc": 0.26615705954133545,
+   "positive_rate": 0.05052974735126324
+  },
+  {
+   "segment": "payment_mode = wallet",
+   "orders": 217,
+   "cancellations": 9,
+   "pr_auc": 0.15662654682669191,
+   "positive_rate": 0.041474654377880185
+  }
+ ]
+}

@@ -49,13 +49,13 @@ def name_and_action(z):
     """Name a segment from its standardised centre (which feature sits furthest above average)."""
     if (z <= 0).all() or z.max() < 0.3:
         return ("Occasional budget users",
-                "Win-back push with a low-cost combo and free delivery on the second order of the month.")
+                "Win-back offer with an affordable combo, plus free delivery on the second order of the month.")
     top = z.idxmax()
     if top in ("late_night_share", "avg_order_value_inr"):
-        return ("Late-night premium spenders",
-                "Extend late-night restaurant coverage and promote premium dishes after 10 pm instead of discounts.")
+        return ("Late-night big spenders",
+                "More late-night restaurants and premium dishes after 10 pm; choice, not discounts.")
     return ("Frequent deal-seekers",
-            "Move them from one-off promo codes to a Gold subscription so loyalty no longer depends on discounts.")
+            "Move them from one-time promo codes to a Gold subscription.")
 
 
 names = [name_and_action(centres_z.loc[s]) for s in profile.segment]
@@ -139,16 +139,89 @@ zrow, iqrrow = main_df.iloc[0], main_df.iloc[1]
 best_f1 = anom_df.loc[anom_df.f1.idxmax()]
 
 z_cut = value.mean() + 3 * value.std(ddof=0)
-recommend_text = (
-    f"Deploy the **isolation forest at contamination 0.01** (F1 {iso01.f1:.3f}), with the z-score as a quick "
-    f"order-value check. Z-scores fail under strong skew, or when extreme values inflate the mean and spread. Both "
-    f"conditions exist here: order value has skewness {value_skew:.2f} (Part A: 10.58 on train), and the planted "
-    f"baskets stretch the standard deviation to {value.std(ddof=0):.0f}, pushing the cut-off to INR {z_cut:,.0f}. "
-    f"The z-score still scores F1 {zrow.f1:.3f} only because every planted basket is at least INR 14,000; a milder "
-    f"INR 5,000 fraud would slip through. The forest also uses items, distance, prep time and rider load, but its "
-    f"contamination must be tuned: 0.005 catches half, while 0.02 halves precision to {sens_df.iloc[2].precision:.3f}.")
-assert len(recommend_text.replace("**", "").split()) <= 120
-print(f"Recommendation: {len(recommend_text.replace('**', '').split())} words")
+
+# ---------------------------------------------------------------- my interpretation (own words)
+# Numbers quoted in these paragraphs are checked against the computed values below, so a re-run that
+# changes a number fails loudly instead of leaving stale text.
+OWN_WORDS = {
+    'C1': (
+        'Two checks both point to three groups. The first is WCSS, the total distance of points from their '
+        'cluster centre. It drops by 74.9% when we go from 2 clusters to 3, but by only 9.9% when we go from '
+        '3 to 4. So the third cluster captures real structure, while a fourth adds very little. This bend is '
+        'the "elbow". The second check is the Dunn index, which rewards clusters that are tight inside and '
+        'far apart from each other. It is highest at K = 3, at 0.3342. From K = 4 onward it falls, because '
+        'the algorithm starts splitting a genuine group in two, and those two halves sit right next to each '
+        'other.'
+    ),
+    'C2_0': (
+        'These users order about 5.08 times a month, spend the most per order (₹647), and place 40% of their '
+        'orders late at night. They barely use promos (0.15). Action: Add more restaurants that stay open '
+        'late, and after 10 pm feature premium dishes. They respond to choice, not discounts.'
+    ),
+    'C2_1': (
+        'This is the largest group. They order only about 3.06 times a month, with the smallest baskets '
+        '(₹281), and rarely use promos or order late. Action: Send a win-back offer with an affordable combo, '
+        'plus free delivery on their second order of the month to build a habit.'
+    ),
+    'C2_2': (
+        'These are the most active users at 9.01 orders a month, with mid-sized baskets (₹421). Nearly half '
+        'their orders (0.45) use a promo. Action: Move them from one-time promo codes to a Gold subscription. '
+        "They stay loyal through the membership, and the company doesn't have to keep paying for discounts."
+    ),
+    'C3': (
+        'PCA can only build straight-line mixes of the original features and keeps the ones with the most '
+        'spread, so a direction that actually separates the segments but has little spread may end up in a '
+        'later component that the plot never shows. Here PC1 and PC2 together hold 93.9% of the variance, '
+        'which means the 2-D picture leaves out 6.1% (three components are needed to reach 95%), so gaps and '
+        'overlaps between points in the plot should not be read too literally.'
+    ),
+    'C4': (
+        'Deploy the isolation forest at contamination 0.01 (F1 0.975), and keep the z-score as a quick order- '
+        'value check. A z-score breaks down when data is heavily skewed, or when extreme values drag the mean '
+        'and standard deviation upward. Both happen here: order value has skewness 10.46 (Part A train: '
+        '10.58), and the planted baskets push the SD to 2721, raising the cut-off to INR 9,183. Its perfect '
+        'F1 of 1.000 holds only because every planted basket is INR 14,000 or more; a smaller INR 5,000 fraud '
+        'would go unnoticed. The forest also checks items, distance, prep time and rider load, but '
+        'contamination needs tuning: 0.005 catches only half, and 0.02 drops precision to 0.500.'
+    ),
+    'C5': (
+        'The rating matrix is very sparse. Its sparsity is 0.9178, which means only 8.2% of user-restaurant '
+        'pairs have a rating. A typical user has only about 5.3 ratings in the training data, which is not '
+        'enough to learn their taste directly. Restaurants are different: each one has been rated by hundreds '
+        'of users. So the model can measure reliably which restaurants get rated in similar ways. It then '
+        "uses those strong restaurant-to-restaurant links to stretch a user's few ratings much further. "
+        'Because of this, it predicts better than simply giving every user the overall average: its RMSE is '
+        '1.0055, against 1.1751 for the global average.'
+    ),
+    'C6': (
+        'User 3 has rated only three restaurants: restaurant 2 got a 2, restaurant 28 got a 4, and restaurant '
+        '39 got a 2. That makes their average rating 2.6667. The model starts from this average and adjusts '
+        'it using restaurants the user has already rated that are similar to the one being predicted. For all '
+        'five recommended restaurants, the only rated restaurant with a positive similarity was number 28. So '
+        "each prediction takes the user's average and adds the amount by which they liked restaurant 28 more "
+        "than usual: 2.6667 + (4 − 2.6667) = 4.0. That's why all five come out at exactly 4.0. Many "
+        'restaurants tied at 4.0, so the rule of picking the smaller ID first selected restaurants 1, 11, 12, '
+        '13 and 14.'
+    ),
+}
+assert best_k == 3 and (round(k_df.wcss_drop_pct[1], 1), round(k_df.wcss_drop_pct[2], 1)) == (74.9, 9.9)
+assert round(k_df.dunn_index.max(), 4) == 0.3342
+_p = profile.set_index('segment')
+assert list(_p['size']) == [338, 842, 620] and list(_p['name']) == ['Late-night big spenders', 'Occasional budget users', 'Frequent deal-seekers']
+assert [round(x, 2) for x in _p.monthly_orders] == [5.08, 3.06, 9.01] and [round(x) for x in _p.avg_order_value_inr] == [647, 281, 421]
+assert (round(_p.late_night_share[0], 2), round(_p.promo_share[0], 2), round(_p.promo_share[2], 2)) == (0.40, 0.15, 0.45)
+assert round(evr[:2].sum() * 100, 1) == 93.9 and n95 == 3
+assert len([s for s in OWN_WORDS['C3'].split('. ') if s]) == 2, 'the brief asks for two sentences'
+assert len(OWN_WORDS['C4'].split()) <= 120, 'the brief allows at most 120 words'
+assert round(iso01.f1, 3) == 0.975 and round(value_skew, 2) == 10.46 and round(value.std(ddof=0)) == 2721
+assert value[truth].min() >= 14000
+assert f'{z_cut:,.0f}' == '9,183' and zrow.f1 == 1.0 and sens_df.iloc[2].precision == 0.5 and sens_df.iloc[0].recall == 0.5
+assert round(sparsity, 4) == 0.9178 and round(avg_train_ratings, 1) == 5.3
+assert (round(rmse_cf, 4), round(rmse_global, 4)) == (1.0055, 1.1751)
+assert dict(u3_rated) == {2: 2, 28: 4, 39: 2} and u3_top == 28 and round(cf_all.user_mean[3], 4) == 2.6667
+assert [int(r) for r in recs[3].restaurant_id] == [1, 11, 12, 13, 14]
+recommend_text = OWN_WORDS['C4']
+print(f"Recommendation in my words: {len(recommend_text.split())} words")
 
 report = f"""# Part C: Customer intelligence
 
@@ -163,16 +236,17 @@ between two points in the same cluster (higher is better).
 
 {md_table(k_df)}
 
-**K = {best_k}.** WCSS falls by {k_df.wcss_drop_pct[1]:.1f}% going from 2 to 3 clusters but only
-{k_df.wcss_drop_pct[2]:.1f}% from 3 to 4, a clear elbow. K = {best_k} also has the highest Dunn index
-({k_df.dunn_index.max():.4f}); from K = 4 the Dunn index collapses because a natural group is split and two
-clusters end up touching.
+**K = {best_k}.** {OWN_WORDS["C1"]}
 
 ## 2. Segment profiles
 
 Unscaled averages per segment:
 
 {md_table(profile, floatfmt="{:.2f}")}
+
+* Segment 0, "Late-night big spenders" (338 users): {OWN_WORDS["C2_0"]}
+* Segment 1, "Occasional budget users" (842 users): {OWN_WORDS["C2_1"]}
+* Segment 2, "Frequent deal-seekers" (620 users): {OWN_WORDS["C2_2"]}
 
 ### PCA on the four standardised features
 
@@ -184,9 +258,7 @@ Cluster centres in the first two components:
 
 {md_table(centre_df)}
 
-Limitation: PCA only finds straight-line (linear) combinations and ranks them by variance, so a direction that
-separates segments but has little variance can be pushed into a later component. With only four features, the
-2-D picture also throws away {(1 - evr[:2].sum()):.1%} of the variance, so distances in it can mislead.
+Limitation: {OWN_WORDS["C3"]}
 
 ## 3. Anomaly detection
 
@@ -222,10 +294,9 @@ neighbour it falls back to the user's average; with no training ratings, to the 
 | Always the global average ({global_mean:.4f}) | {rmse_global:.4f} |
 | Item-based collaborative filtering | **{rmse_cf:.4f}** |
 
-The item-based model is better. Why it works despite the sparsity: each user has only about
-{avg_train_ratings:.1f} training ratings, far too few to learn a user's taste from scratch, but every restaurant
-is rated by hundreds of users, so restaurant-to-restaurant similarities are estimated reliably and let a handful
-of ratings say a lot. Fallbacks used: {cold_users} held-out ratings came from users with no training ratings and
+The item-based model is better. {OWN_WORDS["C5"]}
+
+Fallbacks used: {cold_users} held-out ratings came from users with no training ratings and
 {user_avg_only} had no positively similar neighbour.
 
 Top 5 unrated restaurants after refitting on all ratings (sorted by prediction rounded to 6 decimals, then ID):
@@ -234,10 +305,6 @@ Top 5 unrated restaurants after refitting on all ratings (sorted by prediction r
 |---|---|
 {chr(10).join(f"| {u} | " + ", ".join(f"{int(r)} ({p:.4f})" for r, p in df.itertuples(index=False)) + " |" for u, df in recs.items())}
 
-Why user 3 gets five predictions of exactly 4.0: they rated {", ".join(f"restaurant {i} as {r:g}" for i, r in u3_rated.items())}
-(average {cf_all.user_mean[3]:.4f}). For each of these five restaurants the only positively similar restaurant
-the user rated is restaurant {u3_top}, so the prediction is {cf_all.user_mean[3]:.4f} +
-({u3_rated[u3_top]:g} − {cf_all.user_mean[3]:.4f}) = 4.0 exactly. Many restaurants tie at 4.0, and the rule
-"then smaller ID" picks {", ".join(str(int(r)) for r in recs[3].restaurant_id)}.
+Why user 3 gets five predictions of exactly 4.0: {OWN_WORDS["C6"]}
 """
 write_report("reports/partC_customer_intelligence.md", report)

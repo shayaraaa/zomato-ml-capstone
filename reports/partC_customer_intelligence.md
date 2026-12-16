@@ -18,10 +18,7 @@ between two points in the same cluster (higher is better).
 | 6.0000 | 702.1487 | 0.0282 | 0.0682 | 2.4213 | 5.3391 |
 | 7.0000 | 667.2131 | 0.0282 | 0.0682 | 2.4213 | 4.9755 |
 
-**K = 3.** WCSS falls by 74.9% going from 2 to 3 clusters but only
-9.9% from 3 to 4, a clear elbow. K = 3 also has the highest Dunn index
-(0.3342); from K = 4 the Dunn index collapses because a natural group is split and two
-clusters end up touching.
+**K = 3.** Two checks both point to three groups. The first is WCSS, the total distance of points from their cluster centre. It drops by 74.9% when we go from 2 clusters to 3, but by only 9.9% when we go from 3 to 4. So the third cluster captures real structure, while a fourth adds very little. This bend is the "elbow". The second check is the Dunn index, which rewards clusters that are tight inside and far apart from each other. It is highest at K = 3, at 0.3342. From K = 4 onward it falls, because the algorithm starts splitting a genuine group in two, and those two halves sit right next to each other.
 
 ## 2. Segment profiles
 
@@ -29,9 +26,13 @@ Unscaled averages per segment:
 
 | segment | size | monthly_orders | avg_order_value_inr | promo_share | late_night_share | name | action |
 |---|---|---|---|---|---|---|---|
-| 0 | 338 | 5.08 | 647.27 | 0.15 | 0.40 | Late-night premium spenders | Extend late-night restaurant coverage and promote premium dishes after 10 pm instead of discounts. |
-| 1 | 842 | 3.06 | 280.62 | 0.10 | 0.05 | Occasional budget users | Win-back push with a low-cost combo and free delivery on the second order of the month. |
-| 2 | 620 | 9.01 | 421.31 | 0.45 | 0.10 | Frequent deal-seekers | Move them from one-off promo codes to a Gold subscription so loyalty no longer depends on discounts. |
+| 0 | 338 | 5.08 | 647.27 | 0.15 | 0.40 | Late-night big spenders | More late-night restaurants and premium dishes after 10 pm; choice, not discounts. |
+| 1 | 842 | 3.06 | 280.62 | 0.10 | 0.05 | Occasional budget users | Win-back offer with an affordable combo, plus free delivery on the second order of the month. |
+| 2 | 620 | 9.01 | 421.31 | 0.45 | 0.10 | Frequent deal-seekers | Move them from one-time promo codes to a Gold subscription. |
+
+* Segment 0, "Late-night big spenders" (338 users): These users order about 5.08 times a month, spend the most per order (₹647), and place 40% of their orders late at night. They barely use promos (0.15). Action: Add more restaurants that stay open late, and after 10 pm feature premium dishes. They respond to choice, not discounts.
+* Segment 1, "Occasional budget users" (842 users): This is the largest group. They order only about 3.06 times a month, with the smallest baskets (₹281), and rarely use promos or order late. Action: Send a win-back offer with an affordable combo, plus free delivery on their second order of the month to build a habit.
+* Segment 2, "Frequent deal-seekers" (620 users): These are the most active users at 9.01 orders a month, with mid-sized baskets (₹421). Nearly half their orders (0.45) use a promo. Action: Move them from one-time promo codes to a Gold subscription. They stay loyal through the membership, and the company doesn't have to keep paying for discounts.
 
 ### PCA on the four standardised features
 
@@ -48,13 +49,11 @@ Cluster centres in the first two components:
 
 | segment | name | PC1 | PC2 |
 |---|---|---|---|
-| 0 | Late-night premium spenders | 1.4340 | 2.2305 |
+| 0 | Late-night big spenders | 1.4340 | 2.2305 |
 | 1 | Occasional budget users | -1.5106 | 0.0398 |
 | 2 | Frequent deal-seekers | 1.2697 | -1.2700 |
 
-Limitation: PCA only finds straight-line (linear) combinations and ranks them by variance, so a direction that
-separates segments but has little variance can be pushed into a later component. With only four features, the
-2-D picture also throws away 6.1% of the variance, so distances in it can mislead.
+Limitation: PCA can only build straight-line mixes of the original features and keeps the ones with the most spread, so a direction that actually separates the segments but has little spread may end up in a later component that the plot never shows. Here PC1 and PC2 together hold 93.9% of the variance, which means the 2-D picture leaves out 6.1% (three components are needed to reach 95%), so gaps and overlaps between points in the plot should not be read too literally.
 
 ## 3. Anomaly detection
 
@@ -80,7 +79,7 @@ All 11,960 cleaned orders (train + test), missing numbers filled with the median
 | Isolation forest c=0.01 | 120 | 117 | 0.9750 | 0.9750 | 0.9750 |
 | Isolation forest c=0.02 | 240 | 120 | 0.5000 | 1.0000 | 0.6667 |
 
-Deploy the **isolation forest at contamination 0.01** (F1 0.975), with the z-score as a quick order-value check. Z-scores fail under strong skew, or when extreme values inflate the mean and spread. Both conditions exist here: order value has skewness 10.46 (Part A: 10.58 on train), and the planted baskets stretch the standard deviation to 2721, pushing the cut-off to INR 9,183. The z-score still scores F1 1.000 only because every planted basket is at least INR 14,000; a milder INR 5,000 fraud would slip through. The forest also uses items, distance, prep time and rider load, but its contamination must be tuned: 0.005 catches half, while 0.02 halves precision to 0.500.
+Deploy the isolation forest at contamination 0.01 (F1 0.975), and keep the z-score as a quick order- value check. A z-score breaks down when data is heavily skewed, or when extreme values drag the mean and standard deviation upward. Both happen here: order value has skewness 10.46 (Part A train: 10.58), and the planted baskets push the SD to 2721, raising the cut-off to INR 9,183. Its perfect F1 of 1.000 holds only because every planted basket is INR 14,000 or more; a smaller INR 5,000 fraud would go unnoticed. The forest also checks items, distance, prep time and rider load, but contamination needs tuning: 0.005 catches only half, and 0.02 drops precision to 0.500.
 
 ## 5. Restaurant recommendations
 
@@ -98,10 +97,9 @@ neighbour it falls back to the user's average; with no training ratings, to the 
 | Always the global average (2.9384) | 1.1751 |
 | Item-based collaborative filtering | **1.0055** |
 
-The item-based model is better. Why it works despite the sparsity: each user has only about
-5.3 training ratings, far too few to learn a user's taste from scratch, but every restaurant
-is rated by hundreds of users, so restaurant-to-restaurant similarities are estimated reliably and let a handful
-of ratings say a lot. Fallbacks used: 10 held-out ratings came from users with no training ratings and
+The item-based model is better. The rating matrix is very sparse. Its sparsity is 0.9178, which means only 8.2% of user-restaurant pairs have a rating. A typical user has only about 5.3 ratings in the training data, which is not enough to learn their taste directly. Restaurants are different: each one has been rated by hundreds of users. So the model can measure reliably which restaurants get rated in similar ways. It then uses those strong restaurant-to-restaurant links to stretch a user's few ratings much further. Because of this, it predicts better than simply giving every user the overall average: its RMSE is 1.0055, against 1.1751 for the global average.
+
+Fallbacks used: 10 held-out ratings came from users with no training ratings and
 573 had no positively similar neighbour.
 
 Top 5 unrated restaurants after refitting on all ratings (sorted by prediction rounded to 6 decimals, then ID):
@@ -112,8 +110,4 @@ Top 5 unrated restaurants after refitting on all ratings (sorted by prediction r
 | 2 | 42 (4.7815), 68 (4.7236), 10 (4.6988), 8 (4.6801), 59 (4.6446) |
 | 3 | 1 (4.0000), 11 (4.0000), 12 (4.0000), 13 (4.0000), 14 (4.0000) |
 
-Why user 3 gets five predictions of exactly 4.0: they rated restaurant 2 as 2, restaurant 28 as 4, restaurant 39 as 2
-(average 2.6667). For each of these five restaurants the only positively similar restaurant
-the user rated is restaurant 28, so the prediction is 2.6667 +
-(4 − 2.6667) = 4.0 exactly. Many restaurants tie at 4.0, and the rule
-"then smaller ID" picks 1, 11, 12, 13, 14.
+Why user 3 gets five predictions of exactly 4.0: User 3 has rated only three restaurants: restaurant 2 got a 2, restaurant 28 got a 4, and restaurant 39 got a 2. That makes their average rating 2.6667. The model starts from this average and adjusts it using restaurants the user has already rated that are similar to the one being predicted. For all five recommended restaurants, the only rated restaurant with a positive similarity was number 28. So each prediction takes the user's average and adds the amount by which they liked restaurant 28 more than usual: 2.6667 + (4 − 2.6667) = 4.0. That's why all five come out at exactly 4.0. Many restaurants tied at 4.0, so the rule of picking the smaller ID first selected restaurants 1, 11, 12, 13 and 14.

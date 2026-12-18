@@ -1,0 +1,24 @@
+# Keep the build context small and free of local state
+.git/
+.gitignore
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.cache/
+hf_cache/
+logs/
+chroma_store/
+experiments/
+reports/
+docs/
+tests/
+notebooks/
+*.pdf
+.env
+.vscode/
+.idea/
+Dockerfile
+.dockerignore
